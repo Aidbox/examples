@@ -1,0 +1,16 @@
+{
+  "name": "plannet-version-adapter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "generate-types": "bun scripts/generate-types.ts"
+  },
+  "devDependencies": {
+    "@atomic-ehr/codegen": "^0.0.24",
+    "@types/bun": "^1.2.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan-Net on Aidbox</title>
+<style>
+:root {
+  --bg: #f4f3ef; --surface: #ffffff; --surface-2: #faf9f6; --text: #1b1b19; --muted: #6a6964; --faint: #9a9892;
+  --border: #e2e0da; --accent: #2f5d8a; --accent-soft: #e6eef6; --aidbox: #b4532a; --aidbox-soft: #f8ebe4;
+  --ok: #2e7d4f; --ok-soft: #e7f3ec; --bad: #b3261e; --bad-soft: #fbe9e7; --warn: #a15c00; --warn-soft: #fbf0e0;
+  --code-bg: #1f2328; --code-text: #e6e6e3;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+.mono, code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+/* Frame */
+.progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); transition: width .25s ease; z-index: 5; }
+.topbar { position: fixed; top: 3px; left: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 28px; color: var(--muted); font-size: 13px; z-index: 4; }
+.topbar .brand { font-weight: 650; color: var(--text); letter-spacing: .01em; }
+.topbar .section { padding: 2px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.topbar .links { margin-left: auto; display: flex; gap: 14px; }
+.topbar a { color: var(--muted); text-decoration: none; }
+.topbar a:hover { color: var(--accent); }
+.controls { position: fixed; right: 24px; bottom: 18px; display: flex; align-items: center; gap: 10px; z-index: 6; }
+.controls .count { color: var(--muted); font-size: 13px; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.controls button { font: inherit; font-size: 15px; font-weight: 600; border-radius: 8px; padding: 9px 18px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.controls button.next { background: var(--accent); color: #fff; border-color: var(--accent); }
+.controls button:disabled { opacity: .4; cursor: default; }
+
+/* Slides */
+.slide { position: absolute; inset: 47px 0 0 0; display: none; padding: 22px 56px 78px; overflow-y: auto; }
+.slide.active { display: block; animation: in .25s ease; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.slide .inner { max-width: 1180px; margin: 0 auto; }
+.kicker { color: var(--accent); font-weight: 650; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
+h1 { font-size: 36px; line-height: 1.15; margin: 0 0 10px; font-weight: 680; letter-spacing: -.01em; }
+h2 { font-size: 19px; margin: 0 0 8px; font-weight: 650; }
+.lead { font-size: 19px; color: var(--muted); margin: 0 0 26px; max-width: 900px; }
+p { margin: 0 0 12px; }
+.grid { display: grid; gap: 18px; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+.card h2 { display: flex; align-items: center; gap: 10px; }
+.card p, .card li { color: #3b3a36; font-size: 16px; }
+.card ul { margin: 6px 0 0; padding-left: 18px; }
+.step-no { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; flex: none; }
+.tag { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag.aidbox { background: var(--aidbox-soft); color: var(--aidbox); }
+.tag.sim { background: var(--warn-soft); color: var(--warn); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+pre { background: var(--code-bg); color: var(--code-text); border-radius: 10px; padding: 14px 16px; font-size: 13.5px; line-height: 1.55; overflow-x: auto; margin: 0; }
+pre .c { color: #8b949e; } pre .k { color: #ff9e7a; } pre .s { color: #a5d6a7; }
+code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; font-size: .9em; }
+table.t { width: 100%; border-collapse: collapse; font-size: 15.5px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+table.t th, table.t td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.t th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--surface-2); }
+table.t tr:last-child td { border-bottom: 0; }
+.error-box { border-left: 4px solid var(--bad); background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 12px 16px; font-size: 15px; }
+.diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.diagram svg { width: 100%; height: auto; display: block; }
+
+/* Title slide */
+.title-slide { display: grid; place-items: center; min-height: calc(100vh - 160px); text-align: center; }
+.title-slide h1 { font-size: 52px; margin-bottom: 14px; }
+.title-slide .lead { margin: 0 auto 30px; }
+.chain { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.chain .card { padding: 14px 20px; text-align: left; min-width: 220px; }
+.chain .arrow { color: var(--faint); font-size: 24px; }
+
+/* Live slides */
+.slide.live { padding: 16px 24px 74px; }
+.live-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; height: 100%; min-height: 520px; }
+.embed { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-height: 0; }
+.embed .bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 13px; color: var(--muted); }
+.embed .bar .url { font-family: ui-monospace, Menlo, monospace; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.embed .bar .dots { display: flex; gap: 6px; } .embed .bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: block; }
+.embed .bar .act { margin-left: auto; display: flex; gap: 12px; }
+.embed .bar button, .embed .bar a { font: inherit; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; text-decoration: none; }
+.embed iframe { flex: 1; width: 100%; border: 0; background: #fff; min-height: 0; }
+.side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.side .card { padding: 14px 16px; }
+.side h2 { font-size: 15px; margin-bottom: 4px; }
+.side .hint { font-size: 14px; color: #3b3a36; }
+.side .hint ol { margin: 4px 0 0; padding-left: 18px; } .side .hint li { margin-bottom: 4px; }
+.live-panel .head { display: flex; align-items: center; gap: 8px; }
+.live-panel .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(46,125,79,.5); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(46,125,79,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,79,0); } }
+.live-panel .updated { margin-left: auto; font-size: 12px; color: var(--faint); }
+.rtype { margin-top: 10px; }
+.rtype .name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; justify-content: space-between; }
+.res { border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; background: var(--surface-2); font-size: 13.5px; }
+.res summary { cursor: pointer; padding: 7px 10px; list-style: none; display: flex; gap: 8px; align-items: center; }
+.res summary::-webkit-details-marker { display: none; }
+.res summary .id { color: var(--faint); font-family: ui-monospace, Menlo, monospace; font-size: 12px; margin-left: auto; flex: none; }
+.res pre { border-radius: 0 0 8px 8px; font-size: 12px; max-height: 260px; }
+.res.new { animation: flash 2.2s ease; }
+@keyframes flash { 0% { background: #fff5c2; } 100% { background: var(--surface-2); } }
+.empty { font-size: 13.5px; color: var(--faint); padding: 6px 0; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 650; background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.pill.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.row-end { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 28px; }
+.reset { display: flex; align-items: center; gap: 12px; max-width: 620px; }
+.reset button { font: inherit; font-size: 15px; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--bad); background: var(--surface); color: var(--bad); flex: none; }
+.reset button:disabled { opacity: .5; cursor: default; }
+.pill.blue { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+@media (max-width: 1100px) {
+  .live-wrap { grid-template-columns: 1fr; height: auto; }
+  .embed iframe { height: 640px; flex: none; }
+  .cols-3 { grid-template-columns: 1fr; }
+  .cols-2 { grid-template-columns: 1fr; }
+  .slide { padding: 18px 18px 78px; }
+}
+
+/* Live panels */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.seg button { font: inherit; font-size: 14px; border-radius: 999px; padding: 6px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; }
+.panel-head .meta { margin-left: auto; font-size: 13px; color: var(--muted); }
+.hdrs { font-size: 13px; margin: 0 0 8px; color: var(--muted); }
+.hdrs div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdrs b { color: var(--text); font-weight: 600; }
+pre.json { max-height: 44vh; overflow: auto; font-size: 12.5px; }
+pre.json { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.json .ln { display: block; }
+pre.json .ln.diff { background: rgba(255, 214, 102, .22); box-shadow: inset 3px 0 0 #ffd666; }
+.caption { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; font-size: 15.5px; margin: 0 0 14px; }
+table.matrix { border-collapse: separate; border-spacing: 8px; }
+table.matrix th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; padding: 0 6px; }
+table.matrix td.client { font-weight: 650; padding-right: 10px; }
+table.matrix td.client .small { display: block; font-weight: 400; }
+table.matrix button.cell { font: inherit; width: 150px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 15px; font-weight: 650; }
+table.matrix button.cell.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+table.matrix button.cell.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+table.matrix button.cell.sel { outline: 3px solid var(--accent); outline-offset: 1px; }
+.policy { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-size: 14px; background: var(--surface-2); }
+.policy .mono { font-size: 13px; }
+.policy .why { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+.switch { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+.switch:last-child { border-bottom: 0; }
+.switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+.steps-legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.steps-legend div { font-size: 14.5px; color: #3b3a36; }
+@media (max-width: 1100px) { .steps-legend { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <span class="brand">Plan-Net × Aidbox</span>
+  <span class="section" id="section"></span>
+  <span class="links">
+    <a href="http://localhost:8081/admin/master/console/#/plannet" target="_blank" rel="noopener">Keycloak</a>
+    <a href="http://localhost:8080" target="_blank" rel="noopener">Aidbox</a>
+  </span>
+</div>
+
+<!-- 1 · Title -->
+<section class="slide" data-section="Introduction">
+  <div class="inner title-slide">
+    <div>
+      <p class="kicker">Demo · Da Vinci PDex Plan-Net provider directory</p>
+      <h1>Two Plan-Net versions,<br>one Aidbox</h1>
+      <p class="lead">Clients that still speak Plan-Net 1.0.0 and clients on 1.2.0 read the same provider directory at the same time, from one copy of the data. Each client sees only the versions it is allowed to.</p>
+      <div class="chain">
+        <div class="card"><strong class="mono">/plannet/1.0.0/fhir</strong><br><span class="muted small">clients that have not migrated</span></div>
+        <span class="arrow">+</span>
+        <div class="card"><strong class="mono">/plannet/1.2.0/fhir</strong><br><span class="muted small">current version</span></div>
+        <span class="arrow">←</span>
+        <div class="card"><strong>Aidbox</strong><br><span class="muted small">one copy of the data</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Architecture -->
+<section class="slide" data-section="Setup">
+  <div class="inner">
+    <p class="kicker">Setup</p>
+    <h1>Architecture</h1>
+    <p class="lead">Four components, each with one job. Aidbox makes every decision about data and access; Kong turns bad requests away early.</p>
+    <div class="diagram" id="arch"></div>
+    <div class="steps-legend">
+      <div><span class="step-no">1</span> The client gets a token from Keycloak. Its roles are inside.</div>
+      <div><span class="step-no">2</span> It calls Kong. Kong checks the token and the rate limit.</div>
+      <div><span class="step-no">3</span> Aidbox checks the token again and the role for this version.</div>
+      <div><span class="step-no">4</span> Aidbox passes the call to the App.</div>
+      <div><span class="step-no">5</span> The App reads the stored data and returns the requested version.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · What differs -->
+<section class="slide" data-section="Versions">
+  <div class="inner">
+    <p class="kicker">Versions</p>
+    <h1>What changed from 1.0.0 to 1.2.0</h1>
+    <p class="lead">Same profile URLs in both packages; only <code>|1.0.0</code> or <code>|1.2.0</code> tells them apart. The data is stored as 1.2.0, so the App only has to handle what 1.2.0 added or relaxed.</p>
+    <table class="t">
+      <thead><tr><th style="width:44%">1.2.0 change</th><th>What a 1.0.0 client gets</th><th style="width:22%">Demo resource</th></tr></thead>
+      <tbody>
+        <tr><td>Several categories on a <code>HealthcareService</code></td><td>Only the Plan-Net category</td><td class="mono small">DemoTelehealthBehavioral</td></tr>
+        <tr><td>Several addresses on a network <code>Organization</code></td><td>The first address</td><td class="mono small">DemoAcmeRegionalNet</td></tr>
+        <tr><td>New <code>practitioner-period</code> and <code>organization-period</code> extensions</td><td>Removed</td><td class="mono small">DemoNewCounselor</td></tr>
+        <tr><td>New plan type codes <code>catastrophic</code>, <code>catastrophicplan</code></td><td>The code is removed, its name kept as text</td><td class="mono small">DemoAcmeCatastrophic</td></tr>
+        <tr><td>Six new search parameters</td><td>400: not defined in 1.0.0</td><td></td></tr>
+        <tr><td>Stricter rules (address required, etc.)</td><td>Nothing to do: the data meets both</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5 · Live: two versions -->
+<section class="slide" data-section="Versions" data-live="versions">
+  <div class="inner">
+    <p class="kicker">Live · through Kong, as the aggregator client</p>
+    <h1>The same resource in both versions</h1>
+    <div class="seg" id="v-pick"></div>
+    <div class="caption" id="v-caption"></div>
+    <div class="grid cols-2">
+      <div class="card" id="v-1.2.0"></div>
+      <div class="card" id="v-1.0.0"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · How the App serves a version -->
+<section class="slide" data-section="Versions">
+  <div class="inner">
+    <p class="kicker">Versions</p>
+    <h1>How a version is served</h1>
+    <p class="lead">The App is an Aidbox App: Aidbox owns the URLs, checks access, then calls the App. The App reads the stored data, converts it, and has Aidbox validate the result.</p>
+    <div class="grid" style="grid-template-columns: minmax(0,1.45fr) minmax(0,1fr)">
+      <div class="diagram" id="seq-app"></div>
+      <div>
+<pre><span class="c">// init-bundle.json, shortened: one per version</span>
+{ <span class="s">"resourceType"</span>: <span class="s">"AidboxMigration"</span>,
+  <span class="s">"action"</span>: <span class="s">"far-migration-fhir-package-install"</span>,
+  <span class="s">"package"</span>: <span class="s">"hl7.fhir.us.davinci-pdex-plan-net@1.0.0"</span> }
+
+<span class="c">// the App stamps the served version</span>
+<span class="s">"meta"</span>: { <span class="s">"profile"</span>: [
+  <span class="s">".../plannet-Practitioner|1.0.0"</span> ] }</pre>
+        <p class="small muted" style="margin-top:10px">The stamp is what makes Aidbox validate a response against exactly the version it is served as. A resource that fails is still served, with an <code>OperationOutcome</code> that says why.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Security flow -->
+<section class="slide" data-section="Security">
+  <div class="inner">
+    <p class="kicker">Security</p>
+    <h1>One request, every check</h1>
+    <p class="lead">Kong and Aidbox both check the token. Kong turns bad requests away early and enforces rate limits; Aidbox decides which version a client may read, so the decision holds even if a call skips Kong.</p>
+    <div class="diagram" id="seq-sec"></div>
+  </div>
+</section>
+
+<!-- 9 · Roles: what goes where -->
+<section class="slide" data-section="Security">
+  <div class="inner">
+    <p class="kicker">Security</p>
+    <h1>Roles: what goes where</h1>
+    <p class="lead">A client can read a version if its token carries the role <code>plannet-&lt;version&gt;-reader</code>. Clients and roles live only in Keycloak.</p>
+    <div class="grid" style="grid-template-columns: minmax(0,1fr) minmax(0,1fr)">
+      <table class="t">
+        <thead><tr><th></th><th>Keycloak</th><th>Kong</th><th>Aidbox</th></tr></thead>
+        <tbody>
+          <tr><td>Clients, secrets</td><td>✔</td><td></td><td></td></tr>
+          <tr><td>Who has which role</td><td>✔</td><td></td><td></td></tr>
+          <tr><td>What a role allows</td><td></td><td></td><td>AccessPolicy</td></tr>
+          <tr><td>Token check</td><td>signs</td><td>signature, expiry</td><td>signature, issuer, roles</td></tr>
+          <tr><td>Rate limit</td><td></td><td>per client</td><td></td></tr>
+        </tbody>
+      </table>
+      <div>
+<pre><span class="c">// the token Keycloak issues</span>
+{ <span class="s">"azp"</span>: <span class="s">"aggregator"</span>,
+  <span class="s">"realm_access"</span>: { <span class="s">"roles"</span>: [
+    <span class="s">"plannet-1.0.0-reader"</span>, <span class="s">"plannet-1.2.0-reader"</span> ] } }
+
+<span class="c">// the AccessPolicy in Aidbox, one per role</span>
+{ <span class="s">"link"</span>: [ <span class="s">"Operation/plannet-search"</span>, <span class="s">"Operation/plannet-read"</span> ],
+  <span class="s">"matcho"</span>: {
+    <span class="s">"jwt"</span>: { <span class="s">"realm_access"</span>: { <span class="s">"roles"</span>:
+      { <span class="k">"$contains"</span>: <span class="s">"plannet-1.0.0-reader"</span> } } },
+    <span class="s">"params"</span>: { <span class="s">"version"</span>: <span class="s">"1.0.0"</span> } } }</pre>
+        <p class="small muted" style="margin-top:10px"><code>params.version</code> comes from the URL path <span class="mono">/plannet/{version}/fhir/…</span>, so a client can't change it with a query parameter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · Live: access matrix -->
+<section class="slide" data-section="Security" data-live="matrix">
+  <div class="inner">
+    <p class="kicker">Live · real tokens, real calls</p>
+    <h1>Who can read what</h1>
+    <div class="grid" style="grid-template-columns: auto minmax(0,1fr); align-items: start">
+      <div>
+        <table class="matrix" id="matrix"></table>
+        <p class="small muted" style="max-width:460px">Each cell gets a token for the client from Keycloak and calls <span class="mono">GET /plannet/&lt;version&gt;/fhir/Practitioner</span> through Kong. Click a cell to see why.</p>
+      </div>
+      <div class="card" id="m-detail"><p class="muted">Click a cell.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · Live: change roles -->
+<section class="slide" data-section="Security" data-live="roles">
+  <div class="inner">
+    <p class="kicker">Live · Keycloak only</p>
+    <h1>Changing what a client can read</h1>
+    <p class="lead">A new client, <span class="mono">pharmacy-locator</span>, starts with no roles. Grant or revoke a role in Keycloak, then call again: access follows on the next token. Kong and Aidbox don't change.</p>
+    <div class="grid" style="grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr)">
+      <div class="card">
+        <h2>Roles in Keycloak</h2>
+        <div id="r-roles"><p class="muted">Loading…</p></div>
+        <pre style="margin-top:12px"><span class="c"># the same from the command line</span>
+scripts/client-role.sh grant pharmacy-locator \
+  plannet-1.2.0-reader
+scripts/client-role.sh revoke pharmacy-locator \
+  plannet-1.2.0-reader</pre>
+      </div>
+      <div class="card">
+        <div class="panel-head"><h2>Call as pharmacy-locator</h2>
+          <span class="meta"><button class="btn" data-call="1.0.0">GET 1.0.0</button> <button class="btn" data-call="1.2.0">GET 1.2.0</button></span></div>
+        <div id="r-result"><p class="muted">Call a version.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · Wrap-up -->
+<section class="slide" data-section="Wrap-up">
+  <div class="inner">
+    <p class="kicker">Wrap-up</p>
+    <h1>What to take away</h1>
+    <table class="t">
+      <thead><tr><th style="width:30%">Need</th><th>How the demo meets it</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Serve old and new clients</strong></td><td>Both Plan-Net packages in one Aidbox; one copy of the data; the App converts per request.</td></tr>
+        <tr><td><strong>Stay valid</strong></td><td>Every response is validated against the profiles of the version it is served as.</td></tr>
+        <tr><td><strong>Control access per version</strong></td><td>Roles in Keycloak, one AccessPolicy per role in Aidbox; Kong checks tokens and rate-limits.</td></tr>
+        <tr><td><strong>Retire the old version</strong></td><td>1.0.0 responses carry <code>Deprecation</code>, <code>Sunset</code> and a link to 1.2.0. Removing a version is one route and one AccessPolicy.</td></tr>
+        <tr><td><strong>Add a version</strong></td><td>Install its package, add its conversion rules, a role, an AccessPolicy and a Kong route.</td></tr>
+      </tbody>
+    </table>
+    <div class="row-end">
+      <p class="lead" style="margin:0">Questions?</p>
+      <div class="reset">
+        <button type="button" id="reset-demo">Reset the demo</button>
+        <span class="small muted" id="reset-status">Deletes the <span class="mono">pharmacy-locator</span> client from Keycloak.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="controls">
+  <span class="count" id="count"></span>
+  <button id="prev" aria-label="Previous slide">← Back</button>
+  <button id="next" class="next" aria-label="Next slide">Next →</button>
+</div>
+
+<script>
+// ---------------------------------------------------------------- diagrams
+const NS = 'http://www.w3.org/2000/svg';
+const C = { text: '#1b1b19', muted: '#6a6964', line: '#8f8d87', border: '#d9d6cf', box: '#ffffff', fill2: '#faf9f6',
+  accent: '#2f5d8a', accentSoft: '#e6eef6', aidbox: '#b4532a', aidboxSoft: '#f8ebe4', sim: '#a15c00', simSoft: '#fbf0e0' };
+
+function el(name, attrs = {}, parent) {
+  const e = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, str, attrs = {}) {
+  const t = el('text', { x, y, 'font-family': 'system-ui, -apple-system, sans-serif', 'font-size': 14, fill: C.text, ...attrs }, parent);
+  t.textContent = str;
+  return t;
+}
+/**
+ * Marker ids must be unique per SVG: url(#id) resolves to the first match in the
+ * document, and markers inside a hidden slide do not render.
+ */
+let svgCount = 0;
+function svgRoot(container, w, h) {
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' });
+  const defs = el('defs', {}, svg);
+  const n = ++svgCount;
+  svg.marker = (name) => `url(#${name}-${n})`;
+  for (const [id, color] of [['arrow', C.line], ['arrow-accent', C.accent], ['arrow-aidbox', C.aidbox]]) {
+    const m = el('marker', { id: `${id}-${n}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
+  }
+  container.appendChild(svg);
+  return svg;
+}
+
+/** Label with a background so it stays readable over lines. */
+function label(svg, x, y, str, { size = 12.5, color = C.muted, anchor = 'middle', bg = C.box } = {}) {
+  const g = el('g', {}, svg);
+  const t = text(g, x, y, str, { 'font-size': size, fill: color, 'text-anchor': anchor, 'dominant-baseline': 'middle' });
+  requestAnimationFrame(() => {
+    const b = t.getBBox();
+    if (!b.width) return;
+    const r = el('rect', { x: b.x - 4, y: b.y - 1, width: b.width + 8, height: b.height + 2, rx: 3, fill: bg });
+    g.insertBefore(r, t);
+  });
+  return g;
+}
+
+/** Point where the line from a box's centre towards (tx, ty) leaves the box. */
+function exitPoint(b, tx, ty) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return [cx, cy];
+  const s = Math.min(Math.abs((b.w / 2) / (dx || 1e-9)), Math.abs((b.h / 2) / (dy || 1e-9)));
+  return [cx + dx * s, cy + dy * s];
+}
+
+/** Boxes and arrows from a spec: { w, h, boxes: {id: {x,y,w,h,title,sub,kind}}, edges: [{from,to,label,via}] } */
+function drawGraph(container, spec) {
+  const svg = svgRoot(container, spec.w, spec.h);
+  const edgeLayer = el('g', {}, svg);
+  const boxLayer = el('g', {}, svg);
+  const labelLayer = el('g', {}, svg);
+  const style = {
+    person: { fill: C.accentSoft, stroke: C.accentSoft, title: C.accent, rx: 999 },
+    service: { fill: C.box, stroke: C.border, title: C.text, rx: 10 },
+    sim: { fill: C.simSoft, stroke: '#ecd3ad', title: C.text, rx: 10 },
+    aidbox: { fill: C.aidboxSoft, stroke: '#e7c4b3', title: C.aidbox, rx: 12 },
+    store: { fill: C.fill2, stroke: C.border, title: C.text, rx: 10 },
+    resource: { fill: C.box, stroke: C.border, title: C.text, rx: 8 },
+    profiled: { fill: C.aidboxSoft, stroke: '#e7c4b3', title: C.aidbox, rx: 8 },
+  };
+  for (const b of Object.values(spec.boxes)) {
+    const s = style[b.kind || 'service'];
+    el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: Math.min(s.rx, b.h / 2), fill: s.fill, stroke: s.stroke, 'stroke-width': 1.2 }, boxLayer);
+    const lines = b.lines || [];
+    const titleY = b.lines ? b.y + 26 : b.y + b.h / 2 - (b.sub ? 9 : 0);
+    text(boxLayer, b.x + b.w / 2, titleY, b.title, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-weight': 650, 'font-size': b.titleSize || 15, fill: s.title });
+    if (b.sub) text(boxLayer, b.x + b.w / 2, titleY + 19, b.sub, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 12.5, fill: C.muted });
+    lines.forEach((ln, i) => text(boxLayer, b.x + 18, b.y + (b.firstLine || 60) + i * (b.lineGap || 23), ln, { 'font-size': 14, fill: C.text }));
+  }
+  for (const e of spec.edges) {
+    const a = spec.boxes[e.from], b = spec.boxes[e.to];
+    const pts = [];
+    const via = e.via || [];
+    const first = via[0] || [b.x + b.w / 2, b.y + b.h / 2];
+    const last = via[via.length - 1] || [a.x + a.w / 2, a.y + a.h / 2];
+    pts.push(e.fromPt || exitPoint(a, ...first), ...via, e.toPt || exitPoint(b, ...last));
+    const color = e.color === 'aidbox' ? C.aidbox : e.color === 'accent' ? C.accent : C.line;
+    const marker = e.color === 'aidbox' ? 'arrow-aidbox' : e.color === 'accent' ? 'arrow-accent' : 'arrow';
+    el('polyline', { points: pts.map((p) => p.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': 1.6, 'marker-end': svg.marker(marker), ...(e.both ? { 'marker-start': svg.marker(marker) } : {}), ...(e.dashed ? { 'stroke-dasharray': '5 4' } : {}) }, edgeLayer);
+    if (e.label) {
+      const [p, q] = e.labelSeg != null ? [pts[e.labelSeg], pts[e.labelSeg + 1]] : [pts[Math.floor((pts.length - 1) / 2)], pts[Math.floor((pts.length - 1) / 2) + 1]];
+      const horizontal = Math.abs(p[1] - q[1]) < 1;
+      const [lx, ly] = e.labelAt || [(p[0] + q[0]) / 2 + (e.dx || 0), (p[1] + q[1]) / 2 + (e.dy ?? (horizontal ? -11 : 0))];
+      label(labelLayer, lx, ly, e.label, { color: e.color === 'aidbox' ? C.aidbox : C.muted });
+    }
+  }
+}
+
+/** Sequence diagram: { participants: [{id,title,kind}], steps: [{from,to,text,dashed}|{self,text}] } */
+function drawSequence(container, spec) {
+  const w = spec.w || 1100, top = 18, headH = 46, row = spec.rowH || 46;
+  const n = spec.participants.length;
+  const colW = (w - 40) / n;
+  const xOf = Object.fromEntries(spec.participants.map((p, i) => [p.id, 20 + colW * i + colW / 2]));
+  const h = top + headH + 24 + spec.steps.length * row + 16;
+  const svg = svgRoot(container, w, h);
+  const fills = { person: [C.accentSoft, C.accent], aidbox: [C.aidboxSoft, C.aidbox], sim: [C.simSoft, C.sim], service: [C.fill2, C.text], store: [C.fill2, C.text] };
+  for (const p of spec.participants) {
+    const x = xOf[p.id];
+    el('line', { x1: x, y1: top + headH, x2: x, y2: h - 8, stroke: C.border, 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, svg);
+    const [fill, color] = fills[p.kind || 'service'];
+    const bw = Math.min(colW - 18, 200);
+    el('rect', { x: x - bw / 2, y: top, width: bw, height: headH, rx: p.kind === 'person' ? headH / 2 : 9, fill, stroke: p.kind === 'service' || p.kind === 'store' ? C.border : fill }, svg);
+    text(svg, x, top + headH / 2 + (p.sub ? -7 : 0), p.title, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-weight': 650, 'font-size': 14.5, fill: color });
+    if (p.sub) text(svg, x, top + headH / 2 + 11, p.sub, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 11.5, fill: C.muted });
+  }
+  spec.steps.forEach((s, i) => {
+    const y = top + headH + 30 + i * row;
+    const num = String(i + 1);
+    if (s.self) {
+      // Loop on the lifeline; for the rightmost participant, loop and label to the left.
+      const x = xOf[s.self];
+      const d = x > w * 0.6 ? -1 : 1;
+      el('path', { d: `M${x},${y - 8} h${34 * d} v16 h${-32 * d}`, fill: 'none', stroke: C.aidbox, 'stroke-width': 1.6, 'marker-end': svg.marker('arrow-aidbox') }, svg);
+      const g = el('g', {}, svg);
+      el('circle', { cx: x + 52 * d, cy: y, r: 10, fill: C.aidbox }, g);
+      text(g, x + 52 * d, y + 0.5, num, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff' });
+      text(svg, x + 70 * d, y, s.text, { 'dominant-baseline': 'middle', 'font-size': 13.5, fill: C.aidbox, 'text-anchor': d < 0 ? 'end' : 'start' });
+      return;
+    }
+    const x1 = xOf[s.from], x2 = xOf[s.to], dir = Math.sign(x2 - x1);
+    el('line', { x1: x1 + dir * 4, y1: y + 8, x2: x2 - dir * 4, y2: y + 8, stroke: s.dashed ? C.line : C.accent, 'stroke-width': 1.6, 'marker-end': svg.marker(s.dashed ? 'arrow' : 'arrow-accent'), ...(s.dashed ? { 'stroke-dasharray': '5 4' } : {}) }, svg);
+    const left = Math.min(x1, x2);
+    const g = el('g', {}, svg);
+    el('circle', { cx: left + 14, cy: y - 7, r: 10, fill: s.dashed ? C.line : C.accent }, g);
+    text(g, left + 14, y - 6.5, num, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff' });
+    text(svg, left + 30, y - 6, s.text, { 'dominant-baseline': 'middle', 'font-size': 13.5, fill: s.dashed ? C.muted : C.text });
+  });
+}
+
+
+// Architecture
+drawGraph(document.getElementById('arch'), {
+  w: 1180, h: 400,
+  boxes: {
+    client: { x: 10, y: 240, w: 150, h: 54, title: 'Client', kind: 'person' },
+    keycloak: { x: 320, y: 40, w: 250, h: 84, title: 'Keycloak', sub: 'clients · roles · signs tokens' },
+    kong: { x: 320, y: 225, w: 250, h: 84, title: 'Kong', sub: 'token check · rate limit · routes' },
+    aidbox: { x: 660, y: 170, w: 270, h: 194, title: 'Aidbox', kind: 'aidbox', lines: ['TokenIntrospector', 'AccessPolicy per role', 'Plan-Net 1.0.0 + 1.2.0', 'one copy of the data'] },
+    app: { x: 1010, y: 225, w: 160, h: 84, title: 'Adapter App', sub: '1.2.0 → 1.0.0' },
+  },
+  edges: [
+    { from: 'client', to: 'keycloak', via: [[85, 82]], toPt: [320, 82], label: '1', color: 'accent' },
+    { from: 'client', to: 'kong', fromPt: [160, 267], toPt: [320, 267], label: '2', color: 'accent' },
+    { from: 'kong', to: 'aidbox', fromPt: [570, 267], toPt: [660, 267], label: '3', color: 'accent' },
+    { from: 'aidbox', to: 'app', fromPt: [930, 250], toPt: [1010, 250], label: '4', color: 'aidbox' },
+    { from: 'app', to: 'aidbox', fromPt: [1010, 286], toPt: [930, 286], label: '5', dashed: true },
+    { from: 'keycloak', to: 'kong', fromPt: [445, 124], toPt: [445, 225], label: 'public key, copied in', dashed: true },
+    { from: 'keycloak', to: 'aidbox', via: [[795, 82]], fromPt: [570, 82], toPt: [795, 170], label: 'JWKS, fetched', dashed: true, labelSeg: 0 },
+  ],
+});
+
+drawSequence(document.getElementById('seq-app'), {
+  w: 760, rowH: 40,
+  participants: [{ id: 'kong', title: 'Kong' }, { id: 'aidbox', title: 'Aidbox', kind: 'aidbox' }, { id: 'app', title: 'App' }],
+  steps: [
+    { from: 'kong', to: 'aidbox', text: 'GET /plannet/1.0.0/fhir/HealthcareService' },
+    { self: 'aidbox', text: 'token + AccessPolicy' },
+    { from: 'aidbox', to: 'app', text: 'App operation plannet-search' },
+    { from: 'app', to: 'aidbox', text: 'GET /fhir/HealthcareService' },
+    { from: 'aidbox', to: 'app', text: 'stored resources (1.2.0)', dashed: true },
+    { self: 'app', text: 'convert to 1.0.0' },
+    { from: 'app', to: 'aidbox', text: 'POST /fhir/Bundle/$validate' },
+    { from: 'aidbox', to: 'app', text: 'OperationOutcome', dashed: true },
+    { from: 'app', to: 'aidbox', text: '1.0.0 Bundle', dashed: true },
+    { from: 'aidbox', to: 'kong', text: 'response', dashed: true },
+  ],
+});
+
+drawSequence(document.getElementById('seq-sec'), {
+  w: 1180, rowH: 40,
+  participants: [
+    { id: 'client', title: 'Client', kind: 'person' }, { id: 'keycloak', title: 'Keycloak' },
+    { id: 'kong', title: 'Kong' }, { id: 'aidbox', title: 'Aidbox', kind: 'aidbox' }, { id: 'app', title: 'App' },
+  ],
+  steps: [
+    { from: 'client', to: 'keycloak', text: 'client id + secret' },
+    { from: 'keycloak', to: 'client', text: 'JWT: azp, roles, expiry', dashed: true },
+    { from: 'client', to: 'kong', text: 'GET /plannet/1.0.0/fhir/Practitioner + JWT' },
+    { self: 'kong', text: 'signature, expiry: else 401 · over 120/min: 429' },
+    { from: 'kong', to: 'aidbox', text: 'same request' },
+    { self: 'aidbox', text: 'signature, issuer: else 401' },
+    { self: 'aidbox', text: 'role plannet-1.0.0-reader? else 403' },
+    { from: 'aidbox', to: 'app', text: 'App operation' },
+    { from: 'app', to: 'aidbox', text: '1.0.0 Bundle', dashed: true },
+    { from: 'aidbox', to: 'client', text: 'response + Deprecation, Sunset (via Kong)', dashed: true },
+  ],
+});
+
+// ---------------------------------------------------------------- live panels
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const api = async (path, init) => {
+  const res = await fetch(path, init);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || res.status);
+  return body;
+};
+const statusPill = (s) => `<span class="pill ${s < 300 ? 'ok' : 'bad'}">${s}</span>`;
+
+const RESOURCES = [
+  { path: 'Practitioner/DemoNewCounselor', label: 'Practitioner', caption: '1.2.0 adds the <code>practitioner-period</code> extension. 1.0.0 doesn\'t define it, so the App removes it.' },
+  { path: 'HealthcareService/DemoTelehealthBehavioral', label: 'HealthcareService', caption: '1.2.0 allows several categories. 1.0.0 allows one, so the App keeps the Plan-Net category.' },
+  { path: 'Organization/DemoAcmeRegionalNet', label: 'Network', caption: '1.2.0 allows several addresses on a network. 1.0.0 allows one, so the App keeps the first.' },
+  { path: 'InsurancePlan/DemoAcmeCatastrophic', label: 'InsurancePlan', caption: '<code>catastrophic</code> is a new plan type code in 1.2.0. For 1.0.0 the App removes the code and keeps its name as text.' },
+];
+
+/** Pretty JSON, with the lines that are not in `other` highlighted. */
+function jsonDiff(value, other) {
+  const lines = JSON.stringify(value, null, 2).split('\n');
+  const otherSet = new Set(JSON.stringify(other, null, 2).split('\n').map((l) => l.trim().replace(/,$/, '')));
+  return lines.map((l) => `<span class="ln${otherSet.has(l.trim().replace(/,$/, '')) ? '' : ' diff'}">${esc(l) || ' '}</span>`).join('');
+}
+/** Keep only meta.profile: lastUpdated, versionId and the like differ on every call. */
+const trimMeta = (r) => (r && r.meta ? { ...r, meta: { profile: r.meta.profile } } : r);
+
+function picker(id, onPick) {
+  const box = document.getElementById(id);
+  box.innerHTML = RESOURCES.map((r, i) => `<button data-i="${i}"${i === 0 ? ' class="on"' : ''}>${esc(r.label)}</button>`).join('');
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    onPick(RESOURCES[b.dataset.i]);
+  });
+  return () => RESOURCES[box.querySelector('.on').dataset.i];
+}
+
+// Slide: the same resource in both versions
+const versionsPick = picker('v-pick', (r) => loadVersions(r));
+async function loadVersions(r = versionsPick()) {
+  document.getElementById('v-caption').innerHTML = r.caption;
+  const [a, b] = await Promise.all(['1.2.0', '1.0.0'].map((v) => api(`/api/call?client=aggregator&version=${v}&path=${encodeURIComponent(r.path)}`)));
+  for (const [v, res, other] of [['1.2.0', a, b], ['1.0.0', b, a]]) {
+    const hdrs = Object.entries(res.headers).filter(([k]) => k !== 'content-type' && k !== 'x-ratelimit-remaining-minute');
+    document.getElementById(`v-${v}`).innerHTML = `
+      <div class="panel-head"><h2>Plan-Net ${v}</h2>${statusPill(res.status)}<span class="meta">${res.ms} ms</span></div>
+      <div class="hdrs mono">${esc(res.request)}${hdrs.map(([k, val]) => `<div><b>${esc(k)}:</b> ${esc(val)}</div>`).join('') || '<div>no deprecation headers</div>'}</div>
+      <pre class="json">${jsonDiff(trimMeta(res.body), trimMeta(other.body))}</pre>`;
+  }
+}
+
+// Slide: access matrix
+const CLIENTS = [
+  { id: 'legacy-directory', roles: 'plannet-1.0.0-reader' },
+  { id: 'member-portal', roles: 'plannet-1.2.0-reader' },
+  { id: 'aggregator', roles: 'both roles' },
+];
+const matrix = document.getElementById('matrix');
+matrix.innerHTML = `<tr><th>Client</th><th>1.0.0</th><th>1.2.0</th></tr>` + CLIENTS.map((c) => `<tr><td class="client mono">${c.id}<span class="small muted">${c.roles}</span></td>${['1.0.0', '1.2.0'].map((v) => `<td><button class="cell" data-client="${c.id}" data-version="${v}">…</button></td>`).join('')}</tr>`).join('');
+async function runCell(btn) {
+  const { client, version } = btn.dataset;
+  const res = await api(`/api/call?client=${client}&version=${version}&path=Practitioner%3F_count%3D1`);
+  btn.className = `cell ${res.status < 300 ? 'ok' : 'bad'}${btn.classList.contains('sel') ? ' sel' : ''}`;
+  btn.textContent = res.status < 300 ? `${res.status} · allowed` : `${res.status} · forbidden`;
+  return res;
+}
+async function loadMatrix() {
+  await Promise.all([...matrix.querySelectorAll('button.cell')].map(runCell));
+  // Start with a forbidden call explained: legacy-directory asking for 1.2.0.
+  if (!matrix.querySelector('button.cell.sel')) matrix.querySelector('[data-client="legacy-directory"][data-version="1.2.0"]').click();
+}
+matrix.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button.cell');
+  if (!btn) return;
+  matrix.querySelectorAll('button.cell').forEach((b) => b.classList.toggle('sel', b === btn));
+  const { client, version } = btn.dataset;
+  const detail = document.getElementById('m-detail');
+  detail.innerHTML = '<p class="muted">Calling…</p>';
+  const [res, why] = await Promise.all([runCell(btn), api(`/api/why?client=${client}&version=${version}`)]);
+  detail.innerHTML = `
+    <div class="panel-head"><h2 class="mono" style="font-size:15px">${esc(res.request)}</h2>${statusPill(res.status)}</div>
+    <p class="small muted" style="margin:0 0 4px">Token from Keycloak for <b class="mono">${esc(client)}</b></p>
+    <pre style="margin-bottom:12px">${esc(JSON.stringify({ azp: res.claims.azp, realm_access: res.claims.realm_access ?? '(no roles)' }, null, 2))}</pre>
+    <p class="small muted" style="margin:0 0 6px">Aidbox AccessPolicies for <span class="mono">params.version = "${esc(version)}"</span></p>
+    ${why.policies.map((p) => `<div class="policy"><span class="pill ${p.matched ? 'ok' : 'bad'}">${p.matched ? 'matched' : 'no match'}</span> <span class="mono">${esc(p.id)}</span>${p.errors.map((err) => `<div class="why"><span class="mono">${esc(err.path.join('.'))}</span>: expected ${esc(err.expected)}, got ${esc(JSON.stringify(err.but))}</div>`).join('')}</div>`).join('')}`;
+});
+
+// Slide: change roles
+const ROLE_NAMES = ['plannet-1.0.0-reader', 'plannet-1.2.0-reader'];
+function renderRoles(roles) {
+  document.getElementById('r-roles').innerHTML = ROLE_NAMES.map((r) => `<label class="switch"><input type="checkbox" data-role="${r}"${roles.includes(r) ? ' checked' : ''}><span class="mono">${r}</span></label>`).join('');
+}
+async function loadRoles() {
+  renderRoles((await api('/api/role')).roles);
+}
+document.getElementById('r-roles').addEventListener('change', async (e) => {
+  const box = e.target.closest('input[data-role]');
+  if (!box) return;
+  box.disabled = true;
+  const res = await api('/api/role', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: box.checked ? 'grant' : 'revoke', role: box.dataset.role }) });
+  renderRoles(res.roles);
+});
+document.querySelectorAll('[data-call]').forEach((b) => b.addEventListener('click', async () => {
+  const out = document.getElementById('r-result');
+  out.innerHTML = '<p class="muted">Getting a token and calling…</p>';
+  const res = await api(`/api/call?client=pharmacy-locator&version=${b.dataset.call}&path=Practitioner`);
+  const ok = res.status < 300;
+  const practitioners = ok ? (res.body.entry || []).map((e) => e.resource).filter((r) => r.resourceType === 'Practitioner') : [];
+  const name = (p) => p.name?.[0]?.text || [p.name?.[0]?.given?.join(' '), p.name?.[0]?.family].filter(Boolean).join(' ') || p.id;
+  // The body as the client got it, with entries shortened to what matters on a slide.
+  const body = ok
+    ? { resourceType: res.body.resourceType, type: res.body.type, total: res.body.total,
+        entry: (res.body.entry || []).map((e) => ({ fullUrl: e.fullUrl, resource: trimMeta(e.resource) })) }
+    : res.body;
+  out.innerHTML = `
+    <div class="panel-head"><span class="mono">${esc(res.request)}</span>${statusPill(res.status)}<span class="meta">${ok ? `${practitioners.length} practitioners` : 'no role for this version'}</span></div>
+    <p class="small muted" style="margin:0 0 4px">Roles in the new token</p>
+    <pre style="margin-bottom:12px">${esc(JSON.stringify(res.claims.realm_access ?? '(none)'))}</pre>
+    ${ok ? `<p class="small muted" style="margin:0 0 4px">Practitioners in the response</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${practitioners.map((p) => `<span class="pill blue">${esc(name(p))}</span>`).join('')}</div>` : ''}
+    <p class="small muted" style="margin:0 0 4px">Response body</p>
+    <pre class="json" style="max-height:30vh">${esc(typeof body === 'string' ? body : JSON.stringify(body, null, 2))}</pre>`;
+}));
+
+// ---------------------------------------------------------------- navigation
+const LIVE = { versions: () => loadVersions(), matrix: loadMatrix, roles: loadRoles };
+const slides = [...document.querySelectorAll('.slide')];
+let current = 0;
+
+function show(i) {
+  current = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle('active', j === current));
+  const slide = slides[current];
+  document.getElementById('section').textContent = slide.dataset.section || '';
+  document.getElementById('count').textContent = `${current + 1} / ${slides.length}`;
+  document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
+  document.getElementById('prev').disabled = current === 0;
+  document.getElementById('next').disabled = current === slides.length - 1;
+  history.replaceState(null, '', `#${current + 1}`);
+  const live = LIVE[slide.dataset.live];
+  if (live) live().catch((err) => console.error(err));
+}
+
+document.getElementById('next').onclick = () => show(current + 1);
+document.getElementById('prev').onclick = () => show(current - 1);
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select')) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+});
+
+document.getElementById('reset-demo').addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  const status = document.getElementById('reset-status');
+  button.disabled = true;
+  status.textContent = 'Resetting…';
+  try {
+    const res = await api('/api/reset', { method: 'POST' });
+    status.textContent = res.deleted ? 'Done: pharmacy-locator deleted. Ready to start again.' : 'Nothing to reset.';
+  } catch (err) {
+    status.textContent = `Reset failed: ${err.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const fromHash = () => (parseInt(location.hash.slice(1), 10) || 1) - 1;
+window.addEventListener('hashchange', () => { if (fromHash() !== current) show(fromHash()); });
+show(fromHash());
+</script>
+</body>
+</html>
