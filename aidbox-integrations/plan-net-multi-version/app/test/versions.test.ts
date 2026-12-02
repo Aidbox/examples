@@ -112,7 +112,7 @@ describe('response validation', () => {
   });
 
   test('reports every error Aidbox returns, in every version', async () => {
-    // The 1.0.0 qualification profiles are patched in init-bundle.json, so a
+    // The 1.0.0 qualification extensions are corrected in init-bundle.json, so a
     // missing qualification value is a real problem in every version.
     const qualification = {
       severity: 'fatal', code: 'invalid',

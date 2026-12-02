@@ -168,7 +168,7 @@ What differs between the versions, and what the App does for 1.0.0:
 
 ## Things to know
 
-- **Four 1.0.0 profiles are patched** in `init-bundle.json`. They write some constraints in a form Aidbox reads differently from the HL7 validator, which rejected valid qualification extensions ([sansara#9000](https://github.com/HealthSamurai/sansara/issues/9000#issuecomment-7223946894)). The patched versions are equally strict.
+- **Four 1.0.0 extension definitions are corrected** in `init-bundle.json`: `practitioner-qualification`, `qualification`, `communication-proficiency` and `contactpoint-availabletime`. As published, they are invalid. They constrain one type of `value[x]` with a separate element such as `Extension.extension:status.valueCode`, but `Extension` has no such element; R4 requires the type slice `value[x]:valueCode` ([ElementDefinition.id](https://hl7.org/fhir/R4/elementdefinition.html#id)). Aidbox builds validation from the differential, so with the published definitions it rejects valid qualification extensions. The HL7 validator accepts them because it checks the snapshot, where the IG Publisher has already rewritten these elements. The corrected versions put the constraints on `value[x]`, as Plan-Net 1.2.0 does, and are equally strict.
 - **Response validation skips reference checks** (`BOX_FHIR_VALIDATION_SKIP_REFERENCE`). For 1.0.0, Aidbox rejects every reference target, although each target is valid on its own. Each target is validated anyway when it is served.
 - **The Keycloak signing key is a demo key.** Generate your own. Open-source Kong holds a copy of the public key, so a key rotation also means updating `kong/kong.yml`.
 - **The API is read-only**, as in Plan-Net. Writes go to Aidbox's `/fhir` API directly.
