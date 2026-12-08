@@ -1,15 +1,15 @@
 /**
- * Build the mcode-lite IG into dist/ (gitignored):
+ * Build the mcode-lite IG into dist/ (the ig-dist volume of the build-ig compose service):
  *   dist/package/fhir.mcodelite-0.1.0.tgz    FHIR package with the mcode-lite profiles
  *   dist/package/hl7.fhir.us.mcode-3.0.0.tgz official mCODE 3.0.0 from packages.fhir.org
  *   dist/init-bundle.json                    init-bundle.base.json + IG examples + seed/
  *
  * mcode-lite is not published to a package registry, so it is built from source
- * with SUSHI at a pinned commit. Requires git, sushi and tar on PATH.
+ * with SUSHI at a pinned commit, in work/. Each run rebuilds and overwrites dist/.
  */
 import { execSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const REPO = "https://github.com/CodeX-HL7-FHIR-Accelerator/mcode-lite.git";
 const COMMIT = "edeee4b0302713cbb5b6f2cb5d3b01c6e1d56b01";
@@ -84,7 +84,7 @@ function pack(resources: Resource[], buildDir: string, outDir: string): string {
   mkdirSync(outDir, { recursive: true });
   const tgz = `${PACKAGE_JSON.name}-${PACKAGE_JSON.version}.tgz`;
   rmSync(join(outDir, tgz), { force: true });
-  run(`tar -czf ../package/${tgz} package`, buildDir);
+  run(`tar -czf ${resolve(outDir, tgz)} package`, buildDir);
   return tgz;
 }
 
@@ -114,8 +114,8 @@ function initBundle(examples: Resource[]) {
 }
 
 async function main() {
-  const srcDir = join("dist", "mcode-lite-src");
-  const buildDir = join("dist", "build");
+  const srcDir = join("work", "mcode-lite-src");
+  const buildDir = join("work", "build");
   checkout(srcDir);
   const resources = sushi(srcDir);
 

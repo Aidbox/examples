@@ -7,8 +7,8 @@
       "resource": {
         "resourceType": "Parameters",
         "parameter": [
-          { "name": "package", "valueString": "file:///srv/fhir-packages/hl7.fhir.us.mcode-3.0.0.tgz" },
-          { "name": "package", "valueString": "file:///srv/fhir-packages/fhir.mcodelite-0.1.0.tgz" }
+          { "name": "package", "valueString": "file:///srv/ig/package/hl7.fhir.us.mcode-3.0.0.tgz" },
+          { "name": "package", "valueString": "file:///srv/ig/package/fhir.mcodelite-0.1.0.tgz" }
         ]
       }
     },
