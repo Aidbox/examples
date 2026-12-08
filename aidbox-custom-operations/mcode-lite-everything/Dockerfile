@@ -1,8 +1,9 @@
-FROM node:24-alpine
+FROM oven/bun:1-alpine
 WORKDIR /app
-# No runtime dependencies: Node 24 runs the TypeScript sources directly.
-COPY package.json ./
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 COPY src ./src
-USER node
+USER bun
 EXPOSE 3000
-CMD ["node", "src/server.ts"]
+# Bun runs the TypeScript sources directly: no build step.
+CMD ["bun", "src/server.ts"]

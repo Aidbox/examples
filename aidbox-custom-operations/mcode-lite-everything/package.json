@@ -4,16 +4,18 @@
   "description": "mCODE $mcode-everything operation for Aidbox, built on the mcode-lite IG",
   "type": "module",
   "private": true,
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
-    "build-ig": "node scripts/build-ig.ts",
-    "start": "node src/server.ts",
-    "typecheck": "tsc"
+    "start": "bun src/server.ts",
+    "generate-types": "bun scripts/generate-types.ts",
+    "typecheck": "tsc --noEmit"
   },
   "license": "MIT",
+  "dependencies": {
+    "@health-samurai/aidbox-client": "1.0.0"
+  },
   "devDependencies": {
+    "@atomic-ehr/codegen": "^0.0.24",
+    "@types/bun": "^1.4.5",
     "@types/node": "^24.19.4",
     "typescript": "^7.0.2"
   }
