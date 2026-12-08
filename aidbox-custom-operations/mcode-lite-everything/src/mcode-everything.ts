@@ -4,7 +4,8 @@
  * (within start/end), and the resources those reference.
  */
 import { batchGet, read } from "./aidbox.ts";
-import type { Bundle, Condition, Observation, Patient, Resource } from "./fhir-types/hl7-fhir-r4-core/index.ts";
+import type { Patient } from "@health-samurai/aidbox-client";
+import type { AnyBundle, AnyResource, Condition, Observation } from "./fhir.ts";
 import { BUNDLE_PROFILE, PROFILES } from "./profiles.ts";
 
 export class PatientNotFound extends Error {}
@@ -36,7 +37,7 @@ export function inRange(r: McodeResource, { start, end }: DateRange): boolean {
 }
 
 /** All "Type/id" references found anywhere in the resources. */
-export function references(resources: Resource[]): string[] {
+export function references(resources: AnyResource[]): string[] {
   const refs = new Set<string>();
   const walk = (node: unknown) => {
     if (Array.isArray(node)) return node.forEach(walk);
@@ -61,19 +62,19 @@ async function searchMcode(patientId: string): Promise<McodeResource[]> {
         `${type}?patient=${patientId}&_profile=${profiles.map(encodeURIComponent).join(",")}&_count=1000`,
     ),
   );
-  return bundles.flatMap((b) => (b as Bundle<McodeResource> | undefined)?.entry?.flatMap((e) => e.resource ?? []) ?? []);
+  return bundles.flatMap((b) => (b as AnyBundle<McodeResource> | undefined)?.entry?.flatMap((e) => e.resource ?? []) ?? []);
 }
 
 /** Referenced resources not already in the bundle (one level deep). */
-async function readReferenced(included: Resource[]): Promise<Resource[]> {
+async function readReferenced(included: AnyResource[]): Promise<AnyResource[]> {
   const have = new Set(included.map((r) => `${r.resourceType}/${r.id}`));
   const missing = references(included).filter((ref) => !have.has(ref));
   if (missing.length === 0) return [];
   const found = await batchGet(missing);
-  return found.filter((r): r is Resource => r !== undefined);
+  return found.filter((r): r is AnyResource => r !== undefined);
 }
 
-export async function mcodeEverything(patientId: string, range: DateRange, fullUrlBase: string): Promise<Bundle> {
+export async function mcodeEverything(patientId: string, range: DateRange, fullUrlBase: string): Promise<AnyBundle> {
   const patient = await read<Patient>("Patient", patientId);
   if (!patient) throw new PatientNotFound(`Patient/${patientId} not found`);
 

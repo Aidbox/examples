@@ -1,17 +1,17 @@
 /** Aidbox FHIR client (@health-samurai/aidbox-client), authenticated as the app's Client. */
-import { AidboxClient, BasicAuthProvider } from "@health-samurai/aidbox-client";
-import type { Bundle, OperationOutcome, Resource } from "./fhir-types/hl7-fhir-r4-core/index.ts";
+import { AidboxClient, BasicAuthProvider, type Bundle } from "@health-samurai/aidbox-client";
+import type { AnyResource } from "./fhir.ts";
 
 const BASE_URL = process.env.AIDBOX_URL!;
 
-const aidbox = new AidboxClient<Bundle, OperationOutcome>(
+const aidbox = new AidboxClient(
   BASE_URL,
   // @ts-expect-error Bun's fetch type has extra properties not in the SDK's AuthProvider interface
   new BasicAuthProvider(BASE_URL, process.env.AIDBOX_CLIENT_ID!, process.env.AIDBOX_CLIENT_SECRET!),
 );
 
 /** Read one resource; undefined when it does not exist. */
-export async function read<T extends Resource>(type: T["resourceType"], id: string): Promise<T | undefined> {
+export async function read<T extends AnyResource>(type: T["resourceType"], id: string): Promise<T | undefined> {
   const result = await aidbox.read<T>({ type, id });
   if (result.isOk()) return result.value.resource;
   const { response, resource } = result.value;
@@ -20,7 +20,7 @@ export async function read<T extends Resource>(type: T["resourceType"], id: stri
 }
 
 /** Run GET requests in one batch Bundle; returns each entry's resource (undefined if not 2xx). */
-export async function batchGet(urls: string[]): Promise<(Resource | undefined)[]> {
+export async function batchGet(urls: string[]): Promise<(AnyResource | undefined)[]> {
   const result = await aidbox.batch({
     format: "application/fhir+json",
     bundle: {
