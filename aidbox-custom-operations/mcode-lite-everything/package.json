@@ -1,0 +1,20 @@
+{
+  "name": "mcode-lite-everything",
+  "version": "0.1.0",
+  "description": "mCODE $mcode-everything operation for Aidbox, built on the mcode-lite IG",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build-ig": "node scripts/build-ig.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}
