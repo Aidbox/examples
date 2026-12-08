@@ -1,5 +1,5 @@
 ---
-features: [mCODE, mcode-lite, Custom operations, Aidbox App, FHIR IG, FHIR package, SUSHI, Profile validation]
+features: [mCODE, mcode-lite, Custom operations, Aidbox App, FHIR IG, FHIR package, SUSHI, Profile-based search]
 languages: [TypeScript]
 ---
 # mCODE `$mcode-everything` on Aidbox (mcode-lite IG)
