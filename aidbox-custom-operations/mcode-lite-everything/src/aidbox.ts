@@ -35,12 +35,3 @@ export async function batchGet(urls: string[]): Promise<(Resource | undefined)[]
   if (status !== 200) throw new Error(`batch failed: ${status} ${JSON.stringify(body)}`);
   return body.entry.map((e: any) => (e.response?.status?.startsWith("2") ? e.resource : undefined));
 }
-
-/** True when Aidbox $validate reports no error-level issue for resource against profile. */
-export async function conformsTo(resource: Resource, profile: string): Promise<boolean> {
-  const { body } = await request(`${resource.resourceType}/$validate?profile=${encodeURIComponent(profile)}`, {
-    method: "POST",
-    body: JSON.stringify(resource),
-  });
-  return !(body.issue ?? []).some((i: any) => i.severity === "error" || i.severity === "fatal");
-}

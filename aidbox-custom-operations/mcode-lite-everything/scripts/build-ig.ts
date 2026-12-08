@@ -51,8 +51,9 @@ const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
 /**
  * Shallow-fetch mcode-lite at COMMIT into dir, with setMetaProfile switched to "always":
- * the examples then declare their profile in meta.profile, which Aidbox needs to check
- * the target profiles of references between them.
+ * the examples then declare their profile in meta.profile. $mcode-everything selects
+ * resources by meta.profile (_profile search), and Aidbox checks the target profiles of
+ * references between them against it.
  */
 function checkout(dir: string) {
   rmSync(dir, { recursive: true, force: true });

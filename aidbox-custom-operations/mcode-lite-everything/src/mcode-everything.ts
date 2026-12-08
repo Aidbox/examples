@@ -1,9 +1,9 @@
 /**
  * Assemble the mCODE Patient Bundle for $mcode-everything:
- * the Patient, its Conditions and Observations that conform to an mcode-lite profile
+ * the Patient, its Conditions and Observations with an mcode-lite profile in meta.profile
  * (within start/end), and the resources those reference.
  */
-import { batchGet, conformsTo, read, type Resource } from "./aidbox.ts";
+import { batchGet, read, type Resource } from "./aidbox.ts";
 import { BUNDLE_PROFILE, PROFILES } from "./profiles.ts";
 
 export class PatientNotFound extends Error {}
@@ -32,13 +32,6 @@ export function inRange(r: Resource, { start, end }: DateRange): boolean {
   return (!start || date >= start) && (!end || date <= end);
 }
 
-async function conformsToAny(r: Resource): Promise<boolean> {
-  for (const profile of PROFILES[r.resourceType] ?? []) {
-    if (await conformsTo(r, profile)) return true;
-  }
-  return false;
-}
-
 /** All "Type/id" references found anywhere in the resources. */
 export function references(resources: Resource[]): string[] {
   const refs = new Set<string>();
@@ -55,9 +48,16 @@ export function references(resources: Resource[]): string[] {
   return [...refs];
 }
 
-async function searchCandidates(patientId: string): Promise<Resource[]> {
+/**
+ * The patient's resources that claim an mcode-lite profile in meta.profile.
+ * Aidbox validates meta.profile on write, so a stored claim means conformance.
+ */
+async function searchMcode(patientId: string): Promise<Resource[]> {
   const bundles = await batchGet(
-    Object.keys(PROFILES).map((type) => `${type}?patient=${patientId}&_count=1000`),
+    Object.entries(PROFILES).map(
+      ([type, profiles]) =>
+        `${type}?patient=${patientId}&_profile=${profiles.map(encodeURIComponent).join(",")}&_count=1000`,
+    ),
   );
   return bundles.flatMap((b) => b?.entry?.map((e: any) => e.resource) ?? []);
 }
@@ -75,9 +75,7 @@ export async function mcodeEverything(patientId: string, range: DateRange, fullU
   const patient = await read("Patient", patientId);
   if (!patient) throw new PatientNotFound(`Patient/${patientId} not found`);
 
-  const candidates = (await searchCandidates(patientId)).filter((r) => inRange(r, range));
-  const checks = await Promise.all(candidates.map(conformsToAny));
-  const mcode = candidates.filter((_, i) => checks[i]);
+  const mcode = (await searchMcode(patientId)).filter((r) => inRange(r, range));
   const referenced = await readReferenced([patient, ...mcode]);
 
   return {
