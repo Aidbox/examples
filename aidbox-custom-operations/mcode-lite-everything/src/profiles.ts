@@ -3,7 +3,7 @@ const SD = "http://mitre.org/mcodelite/StructureDefinition";
 
 export const BUNDLE_PROFILE = `${SD}/mcode-patient-bundle`;
 
-/** Resource type -> mcode-lite profiles; a resource is kept if its meta.profile has any of them. */
+/** Resource type -> mcode-lite profiles; a resource is kept if it validates against any of them. */
 export const PROFILES: Record<string, string[]> = {
   Condition: [`${SD}/mcode-fh-cancer-condition`],
   Observation: [

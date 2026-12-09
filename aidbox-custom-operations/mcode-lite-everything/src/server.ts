@@ -20,6 +20,8 @@ const outcome = (code: string, text: string) => ({
   issue: [{ severity: "error", code, diagnostics: text }],
 });
 
+const FHIR_DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+
 /** Handle one Aidbox http-rpc operation call. */
 async function handleOperation(call: any, res: ServerResponse) {
   if (call.operation?.id !== "mcode-everything") {
@@ -27,6 +29,11 @@ async function handleOperation(call: any, res: ServerResponse) {
   }
   const patientId = call.request["route-params"].id;
   const { start, end } = call.request.params ?? {};
+  for (const [name, value] of Object.entries({ start, end })) {
+    if (value !== undefined && !FHIR_DATE.test(value)) {
+      return send(res, 400, outcome("invalid", `Parameter '${name}' must be a date (YYYY, YYYY-MM or YYYY-MM-DD)`));
+    }
+  }
   try {
     send(res, 200, await mcodeEverything(patientId, { start, end }, PUBLIC_URL));
   } catch (error) {

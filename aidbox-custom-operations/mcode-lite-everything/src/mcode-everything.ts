@@ -1,9 +1,9 @@
 /**
  * Assemble the mCODE Patient Bundle for $mcode-everything:
- * the Patient, its Conditions and Observations with an mcode-lite profile in meta.profile
- * (within start/end), and the resources those reference.
+ * the Patient, its Conditions and Observations that validate against an mcode-lite profile
+ * (Observations within start/end, by the `date` search parameter), and the resources those reference.
  */
-import { batchGet, read } from "./aidbox.ts";
+import { batchGet, conformsToAny, read } from "./aidbox.ts";
 import type { Patient } from "@health-samurai/aidbox-client";
 import type { AnyBundle, AnyResource, Condition, Observation } from "./fhir.ts";
 import { BUNDLE_PROFILE, PROFILES } from "./profiles.ts";
@@ -14,26 +14,21 @@ export type DateRange = { start?: string; end?: string };
 
 type McodeResource = Condition | Observation;
 
-const ASSERTED_DATE = "http://hl7.org/fhir/StructureDefinition/condition-assertedDate";
+/**
+ * Resource types that define the FHIR R4 `date` search parameter (clinical-date).
+ * Condition is not among its bases, so Conditions are not filtered by date.
+ */
+const CLINICAL_DATE_TYPES = new Set(["Observation"]);
 
-/** The resource's clinical date (YYYY-MM-DD...), or undefined when it has none. */
-export function clinicalDate(r: McodeResource): string | undefined {
-  if (r.resourceType === "Observation") {
-    return r.effectiveDateTime ?? r.effectivePeriod?.start ?? r.effectiveInstant ?? r.issued;
-  }
-  return (
-    r.onsetDateTime ??
-    r.onsetPeriod?.start ??
-    r.recordedDate ??
-    r.extension?.find((e) => e.url === ASSERTED_DATE)?.valueDateTime
-  );
-}
-
-/** Inclusive date filter on the day part. Resources without a clinical date are kept. */
-export function inRange(r: McodeResource, { start, end }: DateRange): boolean {
-  const date = clinicalDate(r)?.slice(0, 10);
-  if (!date) return true;
-  return (!start || date >= start) && (!end || date <= end);
+/**
+ * Search queries for one resource type. With a date range, a type that has clinical-date
+ * is searched by `date`; a second query keeps the resources that have no date at all.
+ */
+function queries(type: string, patientId: string, { start, end }: DateRange): string[] {
+  const base = `${type}?patient=${patientId}&_count=1000`;
+  if (!(start || end) || !CLINICAL_DATE_TYPES.has(type)) return [base];
+  const range = (start ? `&date=ge${start}` : "") + (end ? `&date=le${end}` : "");
+  return [base + range, `${base}&date:missing=true`];
 }
 
 /** All "Type/id" references found anywhere in the resources. */
@@ -51,18 +46,29 @@ export function references(resources: AnyResource[]): string[] {
   return [...refs];
 }
 
+/** The patient's resources of one type, within the date range. */
+async function search(type: string, patientId: string, range: DateRange): Promise<McodeResource[]> {
+  const urls = queries(type, patientId, range);
+  const bundles = await batchGet(urls);
+  return bundles.flatMap((bundle, i) => {
+    if (!bundle) throw new Error(`search failed: ${urls[i]}`);
+    return (bundle as AnyBundle<McodeResource>).entry?.flatMap((e) => e.resource ?? []) ?? [];
+  });
+}
+
 /**
- * The patient's resources that claim an mcode-lite profile in meta.profile.
- * Aidbox validates meta.profile on write, so a stored claim means conformance.
+ * The patient's resources that conform to an mcode-lite profile. Every candidate is validated
+ * against the profiles of its type; meta.profile is not consulted.
  */
-async function searchMcode(patientId: string): Promise<McodeResource[]> {
-  const bundles = await batchGet(
-    Object.entries(PROFILES).map(
-      ([type, profiles]) =>
-        `${type}?patient=${patientId}&_profile=${profiles.map(encodeURIComponent).join(",")}&_count=1000`,
-    ),
+async function searchMcode(patientId: string, range: DateRange): Promise<McodeResource[]> {
+  const perType = await Promise.all(
+    Object.entries(PROFILES).map(async ([type, profiles]) => {
+      const candidates = await search(type, patientId, range);
+      const conforms = await conformsToAny(candidates, profiles);
+      return candidates.filter((_, i) => conforms[i]);
+    }),
   );
-  return bundles.flatMap((b) => (b as AnyBundle<McodeResource> | undefined)?.entry?.flatMap((e) => e.resource ?? []) ?? []);
+  return perType.flat();
 }
 
 /** Referenced resources not already in the bundle (one level deep). */
@@ -78,7 +84,7 @@ export async function mcodeEverything(patientId: string, range: DateRange, fullU
   const patient = await read<Patient>("Patient", patientId);
   if (!patient) throw new PatientNotFound(`Patient/${patientId} not found`);
 
-  const mcode = (await searchMcode(patientId)).filter((r) => inRange(r, range));
+  const mcode = await searchMcode(patientId, range);
   const referenced = await readReferenced([patient, ...mcode]);
 
   return {
