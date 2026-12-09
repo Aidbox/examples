@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-10T16:15:32.039159Z",
+  "timestamp": "2026-12-09T12:04:46.203138Z",
   "examples": [
     {
       "id": "developer-experience-agentic-coding-dashboard",
@@ -613,21 +613,19 @@
       "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/ips-ig-cl/README.md"
     },
     {
-      "id": "aidbox-custom-operations-ips-ig",
+      "id": "aidbox-custom-operations-ips-subscriptions",
       "title": "Implementation of IPS FHIR IG on Aidbox FHIR platform",
-      "description": "[Demo](https://ips.hz.aidbox.dev/fhir/Patient/2b90dd2b-2dab-4c75-9bb9-a355e07401e8/$summary) | [Inferno International Patient Summary Test Kit](https://inferno-qa.healthit.gov/suites/ips/Zb7EriZknW)",
+      "description": "This repository contains pre-configured Aidbox instance and implementation of `$summary` operation defined by IPS:",
       "features": [
         "IPS",
-        "International Patient Summary",
-        "FHIR IG",
-        "Summary operation",
-        "Narrative generation"
+        "Subscriptions",
+        "International Patient Summary"
       ],
       "languages": [
         "TypeScript"
       ],
-      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-custom-operations/ips-ig",
-      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/ips-ig/README.md"
+      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-custom-operations/ips-subscriptions",
+      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/ips-subscriptions/README.md"
     },
     {
       "id": "aidbox-custom-operations-ips-subscriptions-no-zen",
@@ -645,19 +643,21 @@
       "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/ips-subscriptions-no-zen/README.md"
     },
     {
-      "id": "aidbox-custom-operations-ips-subscriptions",
+      "id": "aidbox-custom-operations-ips-ig",
       "title": "Implementation of IPS FHIR IG on Aidbox FHIR platform",
-      "description": "This repository contains pre-configured Aidbox instance and implementation of `$summary` operation defined by IPS:",
+      "description": "[Demo](https://ips.hz.aidbox.dev/fhir/Patient/2b90dd2b-2dab-4c75-9bb9-a355e07401e8/$summary) | [Inferno International Patient Summary Test Kit](https://inferno-qa.healthit.gov/suites/ips/Zb7EriZknW)",
       "features": [
         "IPS",
-        "Subscriptions",
-        "International Patient Summary"
+        "International Patient Summary",
+        "FHIR IG",
+        "Summary operation",
+        "Narrative generation"
       ],
       "languages": [
         "TypeScript"
       ],
-      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-custom-operations/ips-subscriptions",
-      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/ips-subscriptions/README.md"
+      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-custom-operations/ips-ig",
+      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/ips-ig/README.md"
     },
     {
       "id": "aidbox-features-init-bundle-env-template",
@@ -729,6 +729,26 @@
       ],
       "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-features/smart-keycloak-roles",
       "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-features/smart-keycloak-roles/README.md"
+    },
+    {
+      "id": "aidbox-custom-operations-mcode-lite-everything",
+      "title": "mCODE `$mcode-everything` on Aidbox (mcode-lite IG)",
+      "description": "A TypeScript implementation of the mCODE [`$mcode-everything`](https://hl7.org/fhir/us/mcode/OperationDefinition-mcode-patient-everything.html) operation (`mcode-patient-everything`) as an external [Aidbox App](https://www.health-samurai.io/docs/aidbox/developer-experience/apps). It returns an mCODE Patient Bundle with a patient's resources that conform to the profiles of [mcode-lite](https://github.com/CodeX-HL7-FHIR-Accelerator/mcode-lite), a distilled mCODE for federal health initiatives (CMS EOM).",
+      "features": [
+        "mCODE",
+        "mcode-lite",
+        "Custom operations",
+        "Aidbox App",
+        "FHIR IG",
+        "FHIR package",
+        "SUSHI",
+        "Profile validation"
+      ],
+      "languages": [
+        "TypeScript"
+      ],
+      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-custom-operations/mcode-lite-everything",
+      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/mcode-lite-everything/README.md"
     },
     {
       "id": "aidbox-features-medicare-plan-finder",
@@ -938,6 +958,27 @@
       "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-features/aidbox-subscriptions-to-kafka/README.md"
     },
     {
+      "id": "aidbox-integrations-plan-net-multi-version",
+      "title": "Two Plan-Net versions from one Aidbox, behind Kong and Keycloak",
+      "description": "Serve one provider directory as [Da Vinci PDex Plan-Net](https://hl7.org/fhir/us/davinci-pdex-plan-net/) **1.0.0** and **1.2.0** at the same time:",
+      "features": [
+        "Da Vinci PDex Plan-Net",
+        "Provider Directory",
+        "IG versioning",
+        "Aidbox Apps",
+        "TokenIntrospector",
+        "AccessPolicy",
+        "Kong",
+        "Keycloak",
+        "@atomic-ehr/codegen"
+      ],
+      "languages": [
+        "TypeScript"
+      ],
+      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-integrations/plan-net-multi-version",
+      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-integrations/plan-net-multi-version/README.md"
+    },
+    {
       "id": "aidbox-features-aidbox-outbound-proxy",
       "title": "Using Aidbox with Outbound Proxy",
       "description": "This guide demonstrates how to configure Aidbox to route outbound HTTPS traffic through a proxy server (Squid). This is useful in enterprise environments where all external traffic must go through a corporate proxy for security, compliance, or monitoring purposes.",
@@ -992,12 +1033,14 @@
   "features_list": [
     "$export",
     ".NET",
+    "@atomic-ehr/codegen",
     "AI agents",
     "AI assisted",
     "API",
     "API interception",
     "API override",
     "AccessPolicy",
+    "Aidbox App",
     "Aidbox Apps",
     "Analytics",
     "Angular",
@@ -1038,6 +1081,7 @@
     "Custom resources",
     "Customization",
     "DICOM",
+    "Da Vinci PDex Plan-Net",
     "Data Offload",
     "Data deletion",
     "Data visualization",
@@ -1066,6 +1110,7 @@
     "FHIR extensions",
     "FHIR forms",
     "FHIR operations",
+    "FHIR package",
     "FHIRPath",
     "Fastify",
     "Field-level redaction",
@@ -1081,6 +1126,7 @@
     "HIPAA",
     "Healthcare",
     "Human-in-the-loop",
+    "IG versioning",
     "IHE BALP",
     "IPS",
     "Implementation guide",
@@ -1096,6 +1142,7 @@
     "Kafka",
     "Keycloak",
     "Kibana",
+    "Kong",
     "Logs",
     "MCP",
     "Markdown",
@@ -1124,6 +1171,7 @@
     "PostgreSQL",
     "Practitioner app",
     "Presigned URLs",
+    "Profile validation",
     "Prometheus",
     "Provenance",
     "Provider Directory",
@@ -1148,6 +1196,7 @@
     "SMART health cards",
     "SMART on FHIR",
     "SQL on FHIR",
+    "SUSHI",
     "Scalability",
     "Security",
     "Seed data",
@@ -1165,6 +1214,7 @@
     "Templating",
     "Testing",
     "Time-bounded sharing",
+    "TokenIntrospector",
     "Topic-Based Subscriptions",
     "Topic-based",
     "TypeScript",
@@ -1172,7 +1222,9 @@
     "Web",
     "Web components",
     "Workflow",
-    "eCQM"
+    "eCQM",
+    "mCODE",
+    "mcode-lite"
   ],
   "languages_list": [
     "Bash",

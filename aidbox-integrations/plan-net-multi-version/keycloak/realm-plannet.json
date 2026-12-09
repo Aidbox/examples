@@ -1,0 +1,188 @@
+{
+  "realm": "plannet",
+  "enabled": true,
+  "accessTokenLifespan": 300,
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      {
+        "name": "plannet-demo-rsa",
+        "providerId": "rsa",
+        "subComponents": {},
+        "config": {
+          "priority": [
+            "1000"
+          ],
+          "enabled": [
+            "true"
+          ],
+          "active": [
+            "true"
+          ],
+          "algorithm": [
+            "RS256"
+          ],
+          "privateKey": [
+            "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCW/iqQxuuclLnC\n0emOGIDOEQkLOcGT6+GI0EqE1IqIdBHO56la8vy5+k9h5xPxaB35/YO3mOwmPjE/\nYRSiwH56xh8apENAfdnOl7Hk1Kmlm5XjzbI6N1JTYPvNHq60fwatYWeuCw/R3Lxi\nCG/1wqwmST5mkv/wrasKg/3eaVvmZcZzzTRVgQc6sUNM4bsSzYIgq0/QFw+gOPwU\ninkWAJ2OvNl9Mu7Sevn4vi11QQk5R4x8KExEYHIz8S91c4od9E8cEPtXKViowB9D\ncquI3EU1Vzplgl5qq3fnK6JQGrMNPbJOmT9Uj7m8ddwbSCUs+IB8KJ1DFVfr9xVP\nHGA6vfUlAgMBAAECggEASR7+Cw2iBTqK+RtBsSQRoHlkeVC3e4SEPIauR8RL8EfR\nZfMPMzGwDPp4ne9TW5lxxuIr+unuFpkQrWI8pZJ1zcwLPRImVWF87IzOxAPuwfnm\nLSMsd//ZePJjDpMYxOUtHSKqHIFT4Gw2uHzgh1IGnyXiN7dhhbL8vUNtWluIezq4\n1ntPWazyALnzn9brbuwJ5T1pmD5IHr4XgIxIxg3/ZGJVeb6iobsc21BDpruV+34T\n0ngLDGoQBaZ99V1ycW9L7/1kP+9Zo037cQpgb9rZbwUrbFYX5GcGn9fixfdZcfWq\nDKxWzCKxsj3ap7hSYRAaxGhvv6DoKH8oQ5gjhgx9owKBgQDJLhOtupquoaefS2VO\nZKUznqmmdaE6D5BX9Gdf5DVx6rKJ5/D9ctHlVx5KNA870LG6IpQd3bYkXYG2NtVO\nE50afAKTIx1bnATe7GbPvwXLkEJyRb+kzNerGXxuFf+zFBEaR4FYGqgJdDL4bCy8\nu4/Tg4ucc/PQbQygyvs1CL8c8wKBgQDAIyG63atM4FOqQj6yK+71KzMvYzqtlb0d\nd8HwVzXcsroZFl4oyQjwL1ml1sFpIyrVYeZxpR3dUSE7HLBDkzzau8j82BFIiBxP\nPfle/rBlgTKwAIxo4NRidMRUD7FMKfMNxE94pr3taIBYqsN8Z1aiDbFM56F13jDc\n1G7egjvLhwKBgGCssK4qXsyOSCOHMp5yROTCWNnx6tEgy4dInih5XKlqU/NrLuZM\nN8sSiy6zR6LBzbYZib20XiOpf3yVavlC+ZrRftc/54qvNbP+PAWW0O0aXKPXGpnS\nCc1hyOaJ0b83ZGSReflhjeBFI303VmQ3aY0FyKAdJEvDK29VO1Qn6Na7AoGAJgiO\nS7xHhX8+cIyOdpyFv9heWHoPCn+CoQusw1OwINDsT70CxJYPA+SLnW1medZxSy4G\n/OYPhFjj+ByUs7u4px/XCF4JBc+Tswf0jh5icqVhkD97i+M9h4PPvUgh8462Qzph\n9OMk45L1HRgofD7Egm2tdCjB6GAkUgJnM/qZtY8CgYA4F2VDOn20JqXz2MSqdEBt\nDzc5lgcwQTWTANrNFB+oFZqs+QDn3OexFc7fMmjXJyrLMoLQmtudQk7CEDou6W+L\nOLgYmCk06kJpZNmdeGIr0YD1dP86AflfTqkcZwTWZjnlYKs6pYTx9w20mNbnTN/Y\nsa8WzqzlscGrKN6R48W9Lg==\n-----END PRIVATE KEY-----"
+          ],
+          "certificate": [
+            "MIIDBTCCAe2gAwIBAgIUdOr2ISGos+NZRGsWWLtJbyRcEH4wDQYJKoZIhvcNAQELBQAwEjEQMA4GA1UEAwwHcGxhbm5ldDAeFw0yNjExMjcxMzUwNDZaFw0zNjExMjQxMzUwNDZaMBIxEDAOBgNVBAMMB3BsYW5uZXQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCW/iqQxuuclLnC0emOGIDOEQkLOcGT6+GI0EqE1IqIdBHO56la8vy5+k9h5xPxaB35/YO3mOwmPjE/YRSiwH56xh8apENAfdnOl7Hk1Kmlm5XjzbI6N1JTYPvNHq60fwatYWeuCw/R3LxiCG/1wqwmST5mkv/wrasKg/3eaVvmZcZzzTRVgQc6sUNM4bsSzYIgq0/QFw+gOPwUinkWAJ2OvNl9Mu7Sevn4vi11QQk5R4x8KExEYHIz8S91c4od9E8cEPtXKViowB9DcquI3EU1Vzplgl5qq3fnK6JQGrMNPbJOmT9Uj7m8ddwbSCUs+IB8KJ1DFVfr9xVPHGA6vfUlAgMBAAGjUzBRMB0GA1UdDgQWBBRIvhcidndgLy5ypk1VALoQ7CaPIDAfBgNVHSMEGDAWgBRIvhcidndgLy5ypk1VALoQ7CaPIDAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQBMemutRXeEm3QZdhu+s9vrPcB4GfvF/qSbF/QDVfx+M9RjK9eOYzWm03tFoSaaWxZKF6KCpLNp6wQC1Z0xLzEOw/uqvceL8527PGmGOuZwxtYIsZF6y94m6vZSy3lLZP9ahX3bADvxmTHrVyhIorUC+mC4VcnOMzakEKoakLIoJNZJsjjT2PGIXlEwVQc3j7bgKWdTYsl1Euj4d5USAqhwZ9kK9rzxQdc/R2Vn18R8WZ+UU4EIuOA1esdFG9PyV+lE70KT9/6Y6mviic8zGoc6ohv3/bAkN6sQIv3GI7H6BzOqc57JfwxwOytXSeK7VM4VKiQGeqY1zVPLj+1gsXmF"
+          ]
+        }
+      }
+    ]
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "plannet-1.0.0-reader",
+        "description": "Read the provider directory as Da Vinci PDex Plan-Net 1.0.0"
+      },
+      {
+        "name": "plannet-1.2.0-reader",
+        "description": "Read the provider directory as Da Vinci PDex Plan-Net 1.2.0"
+      }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "basic",
+      "description": "OpenID Connect scope for add all basic claims to the token",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "consentRequired": false,
+          "config": {
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "roles",
+      "description": "Realm roles in realm_access.roles. Only the roles mapped to this scope in scopeMappings reach the token.",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "clientScope": "roles",
+      "roles": [
+        "plannet-1.0.0-reader",
+        "plannet-1.2.0-reader"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "legacy-directory",
+      "name": "Legacy directory app (Plan-Net 1.0.0 only)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "legacy-directory-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic",
+        "roles"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "member-portal",
+      "name": "Member portal (Plan-Net 1.2.0 only)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "member-portal-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic",
+        "roles"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "aggregator",
+      "name": "Directory aggregator (both versions)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "aggregator-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic",
+        "roles"
+      ],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-legacy-directory",
+      "enabled": true,
+      "serviceAccountClientId": "legacy-directory",
+      "realmRoles": [
+        "plannet-1.0.0-reader"
+      ]
+    },
+    {
+      "username": "service-account-member-portal",
+      "enabled": true,
+      "serviceAccountClientId": "member-portal",
+      "realmRoles": [
+        "plannet-1.2.0-reader"
+      ]
+    },
+    {
+      "username": "service-account-aggregator",
+      "enabled": true,
+      "serviceAccountClientId": "aggregator",
+      "realmRoles": [
+        "plannet-1.0.0-reader",
+        "plannet-1.2.0-reader"
+      ]
+    }
+  ]
+}

@@ -29,6 +29,7 @@ A collection of examples on top of Aidbox FHIR platform
 - [IPS $summary implementation with FHIR Topic-Based Subscriptions](aidbox-custom-operations/ips-subscriptions/)
 - [IPS $summary implementation with Aidbox Topic-Based Subscriptions](aidbox-custom-operations/ips-subscriptions-no-zen/)
 - [Measure/$evaluate-measure as SQL on FHIR: quality measures and care gaps, no CQL engine](aidbox-custom-operations/measure-evaluate/)
+- [mCODE $mcode-everything implementation on the mcode-lite IG](aidbox-custom-operations/mcode-lite-everything/)
 
 ## Aidbox Integrations
 
@@ -41,6 +42,7 @@ A collection of examples on top of Aidbox FHIR platform
 - [SMART Health Links: time-bounded assessment sharing between providers](aidbox-integrations/shared-assessment-link/)
 - [Guardrails for AI agents: redaction, audit, step-up and human-in-the-loop in front of Aidbox](aidbox-integrations/healthclaw-guardrails/)
 - [Aidbox audit events to Elasticsearch and Kibana](aidbox-integrations/audit-events-elasticsearch/)
+- [Two Plan-Net versions (1.0.0 and 1.2.0) from one Aidbox, behind Kong and Keycloak](aidbox-integrations/plan-net-multi-version/)
 
 ## Aidbox Features
 

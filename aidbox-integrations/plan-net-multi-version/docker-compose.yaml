@@ -1,0 +1,150 @@
+volumes:
+  postgres_data: {}
+services:
+  postgres:
+    image: docker.io/library/postgres:18
+    volumes:
+    - postgres_data:/var/lib/postgresql/18/docker:delegated
+    command:
+    - postgres
+    - -c
+    - shared_preload_libraries=pg_stat_statements
+    environment:
+      POSTGRES_USER: aidbox
+      POSTGRES_PORT: '5432'
+      POSTGRES_DB: aidbox
+      POSTGRES_PASSWORD: txqihJnFBg
+  aidbox:
+    image: docker.io/healthsamurai/aidboxone:edge
+    pull_policy: always
+    depends_on:
+    - postgres
+    ports:
+    - 8080:8080
+    volumes:
+    - ./init-bundle.json:/resources/init-bundle.json:ro
+    # Optional: put BOX_LICENSE=<key> in .env to skip the browser activation.
+    env_file:
+    - path: .env
+      required: false
+    environment:
+      BOX_INIT_BUNDLE: file:///resources/init-bundle.json
+      BOX_ADMIN_PASSWORD: FH0aSyoxTK
+      BOX_BOOTSTRAP_FHIR_PACKAGES: hl7.fhir.r4.core#4.0.1
+      BOX_COMPATIBILITY_VALIDATION_JSON__SCHEMA_REGEX: '#{:fhir-datetime}'
+      BOX_DB_DATABASE: aidbox
+      BOX_DB_HOST: postgres
+      BOX_DB_PASSWORD: txqihJnFBg
+      BOX_DB_PORT: '5432'
+      BOX_DB_USER: aidbox
+      BOX_FHIR_BUNDLE_EXECUTION_VALIDATION_MODE: limited
+      BOX_FHIR_COMPLIANT_MODE: 'true'
+      BOX_FHIR_CORRECT_AIDBOX_FORMAT: 'true'
+      BOX_FHIR_CREATEDAT_URL: https://aidbox.app/ex/createdAt
+      BOX_FHIR_SCHEMA_VALIDATION: 'true'
+      BOX_FHIR_VALIDATION_SKIP_REFERENCE: 'true'
+      BOX_FHIR_SEARCH_AUTHORIZE_INLINE_REQUESTS: 'true'
+      BOX_FHIR_SEARCH_CHAIN_SUBSELECT: 'true'
+      BOX_FHIR_SEARCH_COMPARISONS: 'true'
+      BOX_FHIR_TERMINOLOGY_ENGINE: hybrid
+      BOX_FHIR_TERMINOLOGY_ENGINE_HYBRID_EXTERNAL_TX_SERVER: https://tx5.health-samurai.io/fhir
+      BOX_FHIR_TERMINOLOGY_SERVICE_BASE_URL: https://tx5.health-samurai.io/fhir
+      BOX_MODULE_SDC_STRICT_ACCESS_CONTROL: 'true'
+      BOX_ROOT_CLIENT_SECRET: cExyBIjYkT
+      BOX_SEARCH_INCLUDE_CONFORMANT: 'true'
+      BOX_SECURITY_AUDIT_LOG_ENABLED: 'true'
+      BOX_SECURITY_DEV_MODE: 'true'
+      BOX_SETTINGS_MODE: read-write
+      BOX_WEB_BASE_URL: http://localhost:8080
+      BOX_WEB_PORT: 8080
+    healthcheck:
+      test: curl -f http://localhost:8080/health || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 90
+      start_period: 30s
+
+  # The App behind /plannet/<version>/fhir/*. Aidbox forwards each App
+  # operation here after authenticating the caller and checking AccessPolicies.
+  plannet-version-adapter:
+    build: ./app
+    depends_on:
+      aidbox:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      AIDBOX_URL: http://aidbox:8080
+      AIDBOX_WEB_BASE_URL: http://localhost:8080
+      AIDBOX_CLIENT_ID: plannet-version-adapter
+      AIDBOX_CLIENT_SECRET: plannet-version-adapter-secret
+      APP_ID: plannet-version-adapter
+      APP_SECRET: plannet-version-adapter-app-secret
+      PUBLIC_BASE_URL: http://localhost:8000
+
+  # Identity provider: every API client is a Keycloak client (client_credentials).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --import-realm
+    volumes:
+    - ./keycloak/realm-plannet.json:/opt/keycloak/data/import/realm-plannet.json:ro
+    ports:
+    - 8081:8080
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Tokens carry iss=http://localhost:8081/realms/plannet however Keycloak
+      # is reached; Aidbox fetches the JWKS over the Docker network.
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_HEALTH_ENABLED: 'true'
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # The demo presentation: http://localhost:3000. Its live slides call Kong, Keycloak and
+  # Aidbox for real. Edit presentation/index.html and reload; no rebuild needed.
+  # Demo only: it has no login and changes roles in Keycloak with the admin account.
+  presentation:
+    image: oven/bun:1.4-alpine
+    working_dir: /presentation
+    command: [bun, server.ts]
+    volumes:
+    - ./presentation:/presentation:ro
+    ports:
+    - 3000:3000
+    environment:
+      KONG_URL: http://kong:8000
+      AIDBOX_URL: http://aidbox:8080
+      KEYCLOAK_URL: http://keycloak:8080
+    depends_on:
+      kong:
+        condition: service_healthy
+
+  # API gateway: verifies Keycloak tokens, rate-limits per client, routes by version.
+  kong:
+    image: kong:3.9.5
+    depends_on:
+      aidbox:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    volumes:
+    - ./kong/kong.yml:/kong/kong.yml:ro
+    ports:
+    - 8000:8000
+    environment:
+      KONG_DATABASE: 'off'
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      # The pre-function plugin decodes the JWT payload with cjson.
+      KONG_UNTRUSTED_LUA_SANDBOX_REQUIRES: cjson.safe
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30

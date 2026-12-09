@@ -1,0 +1,8 @@
+# One-shot IG build (compose service build-ig): writes the packages and init bundle to /app/dist.
+FROM node:24-alpine
+RUN apk add --no-cache git tar && npm install -g fsh-sushi@3.21.1
+WORKDIR /app
+COPY scripts/build-ig.ts scripts/
+COPY init-bundle.base.json ./
+COPY seed ./seed
+CMD ["node", "scripts/build-ig.ts"]

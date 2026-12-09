@@ -1,0 +1,115 @@
+_format_version: "3.0"
+
+# One upstream: Aidbox. The Plan-Net version is part of the path, and Aidbox
+# routes /plannet/<version>/fhir/* to the plannet-version-adapter App.
+services:
+- name: aidbox
+  url: http://aidbox:8080
+  plugins:
+  # Aidbox runs with BOX_SECURITY_DEV_MODE, which answers ?__debug=policy with
+  # every AccessPolicy it tried. Clients must not see that: strip it here.
+  - name: request-transformer
+    config:
+      remove:
+        querystring: [__debug]
+  routes:
+  # The CapabilityStatement is public, as Plan-Net requires.
+  - name: plannet-metadata
+    paths: ["~/plannet/[^/]+/fhir/metadata$"]
+    regex_priority: 10
+    methods: [GET]
+    strip_path: false
+
+  - name: plannet-1-0-0
+    paths: [/plannet/1.0.0/fhir]
+    methods: [GET]
+    strip_path: false
+    plugins:
+    - name: pre-function
+      config:
+        access:
+        - |
+          -- Copy the calling Keycloak client (the token's azp claim) into
+          -- X-Client-Id, so rate-limiting can count per client. The signature is
+          -- checked by the jwt plugin; a forged token never reaches the upstream.
+          kong.service.request.clear_header("x-client-id")
+          local auth = kong.request.get_header("authorization") or ""
+          local payload = auth:match("^[Bb]earer%s+[^.]+%.([^.]+)%.")
+          if payload then
+            payload = payload:gsub("-", "+"):gsub("_", "/")
+            if #payload % 4 > 0 then payload = payload .. string.rep("=", 4 - #payload % 4) end
+            local claims = require("cjson.safe").decode(ngx.decode_base64(payload) or "")
+            if type(claims) == "table" and type(claims.azp) == "string" then
+              kong.service.request.set_header("x-client-id", claims.azp)
+            end
+          end
+    - name: jwt
+      config:
+        key_claim_name: iss
+        claims_to_verify: [exp]
+    - name: rate-limiting
+      config:
+        minute: 120
+        limit_by: header
+        header_name: x-client-id
+        policy: local
+    # 1.0.0 is served, but clients are told to move (RFC 9745 / RFC 8594).
+    - name: response-transformer
+      config:
+        add:
+          headers:
+          - "Deprecation:@1767225600"
+          - "Sunset:Fri, 31 Dec 2027 00:00:00 GMT"
+          - "Link:<http://localhost:8000/plannet/1.2.0/fhir>; rel=\"successor-version\""
+
+  - name: plannet-1-2-0
+    paths: [/plannet/1.2.0/fhir]
+    methods: [GET]
+    strip_path: false
+    plugins:
+    - name: pre-function
+      config:
+        access:
+        - |
+          -- Copy the calling Keycloak client (the token's azp claim) into
+          -- X-Client-Id, so rate-limiting can count per client. The signature is
+          -- checked by the jwt plugin; a forged token never reaches the upstream.
+          kong.service.request.clear_header("x-client-id")
+          local auth = kong.request.get_header("authorization") or ""
+          local payload = auth:match("^[Bb]earer%s+[^.]+%.([^.]+)%.")
+          if payload then
+            payload = payload:gsub("-", "+"):gsub("_", "/")
+            if #payload % 4 > 0 then payload = payload .. string.rep("=", 4 - #payload % 4) end
+            local claims = require("cjson.safe").decode(ngx.decode_base64(payload) or "")
+            if type(claims) == "table" and type(claims.azp) == "string" then
+              kong.service.request.set_header("x-client-id", claims.azp)
+            end
+          end
+    - name: jwt
+      config:
+        key_claim_name: iss
+        claims_to_verify: [exp]
+    - name: rate-limiting
+      config:
+        minute: 120
+        limit_by: header
+        header_name: x-client-id
+        policy: local
+
+# Tokens signed by the Keycloak realm. The jwt plugin finds this credential by
+# the token's iss claim and checks the RS256 signature with the realm's public key.
+consumers:
+- username: keycloak-plannet-realm
+  jwt_secrets:
+  - key: http://localhost:8081/realms/plannet
+    algorithm: RS256
+    rsa_public_key: |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlv4qkMbrnJS5wtHpjhiA
+      zhEJCznBk+vhiNBKhNSKiHQRzuepWvL8ufpPYecT8Wgd+f2Dt5jsJj4xP2EUosB+
+      esYfGqRDQH3Zzpex5NSppZuV482yOjdSU2D7zR6utH8GrWFnrgsP0dy8Yghv9cKs
+      Jkk+ZpL/8K2rCoP93mlb5mXGc800VYEHOrFDTOG7Es2CIKtP0BcPoDj8FIp5FgCd
+      jrzZfTLu0nr5+L4tdUEJOUeMfChMRGByM/EvdXOKHfRPHBD7VylYqMAfQ3KriNxF
+      NVc6ZYJeaqt35yuiUBqzDT2yTpk/VI+5vHXcG0glLPiAfCidQxVX6/cVTxxgOr31
+      JQIDAQAB
+      -----END PUBLIC KEY-----
