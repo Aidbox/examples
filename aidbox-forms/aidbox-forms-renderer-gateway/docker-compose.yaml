@@ -1,0 +1,57 @@
+volumes:
+  aidbox_pg_data: {}
+
+services:
+  aidbox_db:
+    image: healthsamurai/aidboxdb:17
+    volumes:
+      - aidbox_pg_data:/var/lib/postgresql/data:delegated
+    environment:
+      POSTGRES_USER: aidbox
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: aidbox
+      POSTGRES_PASSWORD: postgres
+
+  aidbox:
+    image: healthsamurai/aidboxone:edge
+    pull_policy: always
+    depends_on:
+      - aidbox_db
+    # Exposed only to activate the license and to use the Aidbox UI.
+    # The browser never talks to Aidbox when it opens the example page.
+    ports:
+      - 8888:8888
+    volumes:
+      - ./init-bundle.json:/app/init-bundle.json:ro
+    environment:
+      BOX_ADMIN_PASSWORD: password
+      BOX_ROOT_CLIENT_SECRET: secret
+      BOX_BOOTSTRAP_FHIR_PACKAGES: hl7.fhir.r4.core#4.0.1
+      BOX_DB_DATABASE: aidbox
+      BOX_DB_HOST: aidbox_db
+      BOX_DB_PASSWORD: postgres
+      BOX_DB_PORT: "5432"
+      BOX_DB_USER: aidbox
+      BOX_FHIR_COMPLIANT_MODE: true
+      BOX_FHIR_CORRECT_AIDBOX_FORMAT: true
+      BOX_FHIR_SCHEMA_VALIDATION: true
+      BOX_INIT_BUNDLE: file:///app/init-bundle.json
+      BOX_SETTINGS_MODE: read-write
+      BOX_WEB_BASE_URL: http://localhost:8888
+      BOX_WEB_PORT: 8888
+
+  gateway:
+    image: node:22-alpine
+    depends_on:
+      - aidbox
+    working_dir: /app
+    command: node server.js
+    ports:
+      - 8080:8080
+    volumes:
+      - ./server.js:/app/server.js:ro
+      - ./index.html:/app/index.html:ro
+    environment:
+      AIDBOX_URL: http://aidbox:8888
+      AIDBOX_CLIENT_ID: root
+      AIDBOX_CLIENT_SECRET: secret
