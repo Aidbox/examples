@@ -20,7 +20,15 @@ const outcome = (code: string, text: string) => ({
   issue: [{ severity: "error", code, diagnostics: text }],
 });
 
-const FHIR_DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+const FHIR_DATE = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
+
+/** A FHIR date (YYYY, YYYY-MM or YYYY-MM-DD) whose day exists in the calendar. */
+function isDate(value: string): boolean {
+  if (!FHIR_DATE.test(value)) return false;
+  if (value.length < 10) return true;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 /** Handle one Aidbox http-rpc operation call. */
 async function handleOperation(call: any, res: ServerResponse) {
@@ -30,7 +38,7 @@ async function handleOperation(call: any, res: ServerResponse) {
   const patientId = call.request["route-params"].id;
   const { start, end } = call.request.params ?? {};
   for (const [name, value] of Object.entries({ start, end })) {
-    if (value !== undefined && !FHIR_DATE.test(value)) {
+    if (value !== undefined && !isDate(value)) {
       return send(res, 400, outcome("invalid", `Parameter '${name}' must be a date (YYYY, YYYY-MM or YYYY-MM-DD)`));
     }
   }
