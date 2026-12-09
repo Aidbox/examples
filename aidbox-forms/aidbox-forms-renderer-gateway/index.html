@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wellbeing check · Northwind Care</title>
+  <!-- Loaded from the gateway, not from Aidbox -->
+  <script src="/static/aidbox-forms-renderer-webcomponent.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f5; --surface: #fff; --line: #e3e8e6; --text: #17211e; --muted: #64716c;
+      --accent: #0f766e; --accent-soft: #e6f3f1; --danger: #b42318;
+      --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+    header { display: flex; align-items: center; gap: 12px; padding: 14px 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; }
+    .brand { font-weight: 600; }
+    .via { margin-left: auto; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .via::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
+    .eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 4px 0 4px; font-size: 26px; letter-spacing: -.01em; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+    aidbox-form-renderer { display: block; }
+
+    aside { position: sticky; top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    aside h2 { margin: 0; padding: 16px 16px 4px; font-size: 15px; }
+    aside .hint { margin: 0; padding: 0 16px 12px; font-size: 12px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stats div { padding: 10px 16px; }
+    .stats div + div { border-left: 1px solid var(--line); }
+    .stats b { display: block; font-size: 20px; }
+    .stats span { font-size: 12px; color: var(--muted); }
+    .stats .zero b { color: var(--accent); }
+    .stats .bad b { color: var(--danger); }
+
+    ol { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 260px); overflow: auto; font: 12px/1.45 var(--mono); }
+    li { padding: 7px 16px; border-bottom: 1px solid #f0f3f2; }
+    li .row { display: flex; gap: 8px; align-items: baseline; }
+    li .kind { flex: none; width: 46px; font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    li .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    li .status { flex: none; color: var(--muted); }
+    li .path { margin-left: 54px; color: var(--muted); overflow-wrap: anywhere; }
+    li.data { background: var(--accent-soft); }
+    li.data .kind, li.data .name { color: var(--accent); font-weight: 600; }
+    li.bad .name, li.bad .status { color: var(--danger); }
+
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 20px; } aside { position: static; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">N</div>
+    <span class="brand">Northwind Care</span>
+    <span class="via">Forms through the gateway</span>
+  </header>
+
+  <main>
+    <section>
+      <p class="eyebrow">Assessment</p>
+      <h1>Wellbeing check</h1>
+      <p class="lead">Answers are saved as you type. Submit when you are done.</p>
+      <div id="form"></div>
+    </section>
+
+    <aside>
+      <h2>Requests from this page</h2>
+      <p class="hint">Everything the browser loads, from the page itself to the last save.</p>
+      <div class="stats">
+        <div><b id="runtime-count">0</b><span>runtime files</span></div>
+        <div><b id="data-count">0</b><span>data operations</span></div>
+        <div id="bypass" class="zero"><b id="bypass-count">0</b><span>past the gateway</span></div>
+      </div>
+      <ol id="log"></ol>
+    </aside>
+  </main>
+
+  <script>
+    // Renderer configuration and theme, passed inline: the renderer does not load
+    // /$sdc-config or QuestionnaireTheme from the server. Same fields as SDCConfig and QuestionnaireTheme.
+    const config = {
+      form: {
+        'hide-print-button': true,
+        'hide-title': true, // the page shows its own title
+      },
+      theme: {
+        'font-family': 'Inter',
+        'main-color': '#0f766e',
+        background: { 'main-color': '#f4f6f5', 'form-color': '#ffffff', 'toolbar-color': '#ffffff' },
+        input: { 'accent-color': '#0f766e', 'background-color': '#f7f9f8' },
+        button: { 'accent-color': '#0f766e', 'submit-color': '#0f766e', 'submit-text-color': '#ffffff' },
+      },
+    };
+
+    const counts = { runtime: 0, data: 0, bypass: 0 }; // request log, see below
+    const renderer = document.createElement('aidbox-form-renderer');
+
+    // The renderer iframe is loaded from `${base-url}/ui/sdc/renderer`: point it to the gateway.
+    renderer.setAttribute('base-url', location.origin);
+    renderer.setAttribute('questionnaire-response-id', 'gateway-demo-response');
+    // With a config attribute the renderer does not request /$sdc-config on startup.
+    renderer.setAttribute('config', JSON.stringify(config));
+    // No height: the iframe then grows with the form.
+    renderer.setAttribute('style', 'width: 100%; border: none;');
+
+    watchRuntime(window);
+    renderer.iframe.addEventListener('load', () => watchRuntime(renderer.iframe.contentWindow));
+
+    document.getElementById('form').append(renderer);
+
+    // Set onFetch right after append: the renderer re-reads its configuration
+    // when it is connected, so a handler set before append is not picked up.
+    renderer.onFetch = async (url, init) => {
+      const method = init.method || 'GET';
+      const started = Date.now();
+      const response = await fetch(`/api/forms/${init.tag}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url, method, body: init.body }),
+      });
+      log({ at: started, kind: 'data', name: init.tag, status: response.status, ms: Date.now() - started,
+            detail: `${method} ${readable(url)}` });
+      // Always return a response: undefined makes the renderer send the request to Aidbox itself.
+      return response;
+    };
+
+    // ---- Request log (demo only) ----
+
+    // Runtime files: the page, the web component, the renderer iframe and everything it loads,
+    // taken from the browser's resource timing of this window and of the renderer iframe.
+    function watchRuntime(win) {
+      new win.PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const url = new URL(entry.name);
+          if (url.pathname.startsWith('/api/forms/')) continue; // shown by onFetch with its tag
+          log({
+            at: win.performance.timeOrigin + entry.startTime,
+            kind: entry.initiatorType,
+            name: url.origin === location.origin ? url.pathname : url.href,
+            status: entry.responseStatus,
+            ms: entry.duration,
+            bypass: url.origin !== location.origin,
+          });
+        }
+      }).observe({ type: 'resource', buffered: true });
+      if (win === window) log({ at: performance.timeOrigin, kind: 'page', name: location.pathname,
+                                status: performance.getEntriesByType('navigation')[0]?.responseStatus });
+    }
+
+    function readable(url) {
+      const target = new URL(url, location.origin);
+      return decodeURIComponent(target.pathname + target.search);
+    }
+
+    // Newest first, whichever window reported the request.
+    function log({ at, kind, name, status, ms, detail, bypass }) {
+      counts[kind === 'data' ? 'data' : 'runtime']++;
+      if (bypass) counts.bypass++;
+      document.getElementById('runtime-count').textContent = counts.runtime;
+      document.getElementById('data-count').textContent = counts.data;
+      document.getElementById('bypass-count').textContent = counts.bypass;
+      document.getElementById('bypass').className = counts.bypass ? 'bad' : 'zero';
+
+      const item = document.createElement('li');
+      item.dataset.at = at;
+      item.className = [kind === 'data' && 'data', (bypass || status >= 400) && 'bad'].filter(Boolean).join(' ');
+      item.innerHTML = '<div class="row"><span class="kind"></span><span class="name"></span><span class="status"></span></div>';
+      item.querySelector('.kind').textContent = kind;
+      item.querySelector('.name').textContent = name;
+      item.querySelector('.status').textContent = [status || '', ms != null ? `${Math.round(ms)} ms` : ''].filter(Boolean).join(' · ');
+      if (detail) {
+        const path = document.createElement('div');
+        path.className = 'path';
+        path.textContent = detail;
+        item.append(path);
+      }
+      const list = document.getElementById('log');
+      const next = [...list.children].find((row) => Number(row.dataset.at) < at);
+      list.insertBefore(item, next || null);
+    }
+  </script>
+</body>
+</html>

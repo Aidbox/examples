@@ -1,0 +1,64 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "request": { "method": "PUT", "url": "/ValueSet/gateway-demo-activities" },
+      "resource": {
+        "resourceType": "ValueSet",
+        "id": "gateway-demo-activities",
+        "url": "http://example.org/ValueSet/gateway-demo-activities",
+        "status": "active",
+        "compose": {
+          "include": [
+            {
+              "system": "http://example.org/activity",
+              "concept": [
+                { "code": "walk", "display": "Walking" },
+                { "code": "read", "display": "Reading" },
+                { "code": "music", "display": "Music" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "PUT", "url": "/Questionnaire/gateway-demo" },
+      "resource": {
+        "resourceType": "Questionnaire",
+        "id": "gateway-demo",
+        "url": "http://example.org/Questionnaire/gateway-demo",
+        "status": "active",
+        "title": "Wellbeing check",
+        "item": [
+          { "linkId": "name", "type": "string", "text": "Name", "required": true },
+          { "linkId": "energy", "type": "integer", "text": "Energy today (0-10)" },
+          {
+            "linkId": "activity",
+            "type": "choice",
+            "text": "Preferred activity",
+            "answerValueSet": "http://example.org/ValueSet/gateway-demo-activities",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                "valueCodeableConcept": {
+                  "coding": [{ "system": "http://hl7.org/fhir/questionnaire-item-control", "code": "drop-down" }]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "request": { "method": "PUT", "url": "/QuestionnaireResponse/gateway-demo-response" },
+      "resource": {
+        "resourceType": "QuestionnaireResponse",
+        "id": "gateway-demo-response",
+        "questionnaire": "http://example.org/Questionnaire/gateway-demo",
+        "status": "in-progress"
+      }
+    }
+  ]
+}
