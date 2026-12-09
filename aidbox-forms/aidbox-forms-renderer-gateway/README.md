@@ -77,9 +77,3 @@ Tags used by the renderer:
 | `save-response` | `POST /fhir/QuestionnaireResponse/$save` |
 | `submit-response` | `POST /fhir/QuestionnaireResponse/$submit` |
 | `repopulate` | `POST /fhir/Questionnaire/$populate` |
-
-## Before using it in production
-
-The gateway in this example has no users: anyone who opens the page can read and save any questionnaire
-response. In `server.js`, check on every `/api/forms/<tag>` request that the signed-in user may run this operation
-on these resources, or replace the Aidbox call with your own API.
