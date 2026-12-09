@@ -9,6 +9,7 @@ A collection of examples on top of Aidbox FHIR platform
 - [Aidbox Forms Builder with custom renderer](aidbox-forms/aidbox-forms-builder-custom-renderer/)
 - [Aidbox Forms Builder with Flutter web](aidbox-forms/aidbox-forms-builder-flutter-web/)
 - [Aidbox Forms external attachment viewer](aidbox-forms/aidbox-forms-external-attachment-viewer/)
+- [Aidbox Forms Renderer behind a gateway](aidbox-forms/aidbox-forms-renderer-gateway/)
 - [Aidbox Forms Renderer with Angular.js](aidbox-forms/aidbox-forms-renderer-angular/)
 - [Aidbox Forms Renderer with Angular.js in controlled mode](aidbox-forms/aidbox-forms-renderer-angular-controlled/)
 - [Aidbox Forms Renderer with React.js](aidbox-forms/aidbox-forms-renderer-react/)
