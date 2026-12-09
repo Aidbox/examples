@@ -1,0 +1,16 @@
+{
+  "resourceType": "Observation",
+  "id": "body-weight-jane-anyperson",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        { "system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs" }
+      ]
+    }
+  ],
+  "code": { "coding": [{ "system": "http://loinc.org", "code": "29463-7", "display": "Body weight" }] },
+  "subject": { "reference": "Patient/cancer-patient-jane-anyperson" },
+  "effectiveDateTime": "2019-04-01",
+  "valueQuantity": { "value": 68, "unit": "kg", "system": "http://unitsofmeasure.org", "code": "kg" }
+}

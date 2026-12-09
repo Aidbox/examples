@@ -29,6 +29,7 @@ A collection of examples on top of Aidbox FHIR platform
 - [IPS $summary implementation with FHIR Topic-Based Subscriptions](aidbox-custom-operations/ips-subscriptions/)
 - [IPS $summary implementation with Aidbox Topic-Based Subscriptions](aidbox-custom-operations/ips-subscriptions-no-zen/)
 - [Measure/$evaluate-measure as SQL on FHIR: quality measures and care gaps, no CQL engine](aidbox-custom-operations/measure-evaluate/)
+- [mCODE $mcode-everything implementation on the mcode-lite IG](aidbox-custom-operations/mcode-lite-everything/)
 
 ## Aidbox Integrations
 

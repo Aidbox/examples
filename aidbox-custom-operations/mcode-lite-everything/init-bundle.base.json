@@ -1,0 +1,54 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "request": { "method": "POST", "url": "$fhir-package-install" },
+      "resource": {
+        "resourceType": "Parameters",
+        "parameter": [
+          { "name": "package", "valueString": "file:///srv/ig/package/hl7.fhir.us.mcode-3.0.0.tgz" },
+          { "name": "package", "valueString": "file:///srv/ig/package/fhir.mcodelite-0.1.0.tgz" }
+        ]
+      }
+    },
+    {
+      "request": { "method": "PUT", "url": "Client/mcode-app" },
+      "resource": {
+        "resourceType": "Client",
+        "id": "mcode-app",
+        "secret": "secret",
+        "grant_types": ["basic"]
+      }
+    },
+    {
+      "request": { "method": "PUT", "url": "AccessPolicy/mcode-app" },
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "id": "mcode-app",
+        "engine": "allow",
+        "link": [{ "resourceType": "Client", "id": "mcode-app" }]
+      }
+    },
+    {
+      "request": { "method": "PUT", "url": "App/mcode-app" },
+      "resource": {
+        "resourceType": "App",
+        "id": "mcode-app",
+        "type": "app",
+        "apiVersion": 1,
+        "endpoint": {
+          "type": "http-rpc",
+          "url": "http://mcode-app:3000/aidbox",
+          "secret": "app-secret"
+        },
+        "operations": {
+          "mcode-everything": {
+            "method": "GET",
+            "path": ["fhir", "Patient", { "name": "id" }, "$mcode-everything"]
+          }
+        }
+      }
+    }
+  ]
+}
