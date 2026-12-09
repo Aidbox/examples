@@ -48,6 +48,12 @@
     li.data { background: var(--accent-soft); }
     li.data .kind, li.data .name { color: var(--accent); font-weight: 600; }
     li.bad .name, li.bad .status { color: var(--danger); }
+    summary { list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary .name::after { content: ' ▸'; font-weight: 400; }
+    details[open] summary .name::after { content: ' ▾'; }
+    .body-title { margin: 8px 0 4px 54px; font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    pre { margin: 0 0 0 54px; padding: 8px; max-height: 260px; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; font: 11px/1.45 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 
     @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 20px; } aside { position: static; } }
   </style>
@@ -123,7 +129,7 @@
         body: JSON.stringify({ url, method, body: init.body }),
       });
       log({ at: started, kind: 'data', name: init.tag, status: response.status, ms: Date.now() - started,
-            detail: `${method} ${readable(url)}` });
+            detail: `${method} ${readable(url)}`, request: init.body, response: await response.clone().text() });
       // Always return a response: undefined makes the renderer send the request to Aidbox itself.
       return response;
     };
@@ -156,8 +162,14 @@
       return decodeURIComponent(target.pathname + target.search);
     }
 
+    function pretty(text) {
+      if (text == null || text === '') return '(empty)';
+      if (typeof text !== 'string') return String(text);
+      try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; }
+    }
+
     // Newest first, whichever window reported the request.
-    function log({ at, kind, name, status, ms, detail, bypass }) {
+    function log({ at, kind, name, status, ms, detail, bypass, request, response }) {
       counts[kind === 'data' ? 'data' : 'runtime']++;
       if (bypass) counts.bypass++;
       document.getElementById('runtime-count').textContent = counts.runtime;
@@ -177,6 +189,22 @@
         path.className = 'path';
         path.textContent = detail;
         item.append(path);
+      }
+      // Data operations open to show what the renderer sent and what the gateway answered.
+      if (response !== undefined) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.append(...item.childNodes);
+        details.append(summary);
+        for (const [title, body] of [['Request', request], ['Response', response]]) {
+          const label = document.createElement('div');
+          label.className = 'body-title';
+          label.textContent = title;
+          const pre = document.createElement('pre');
+          pre.textContent = pretty(body);
+          details.append(label, pre);
+        }
+        item.append(details);
       }
       const list = document.getElementById('log');
       const next = [...list.children].find((row) => Number(row.dataset.at) < at);
