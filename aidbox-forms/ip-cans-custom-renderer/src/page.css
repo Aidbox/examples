@@ -1,0 +1,125 @@
+/* Page shell around the form; the form itself is styled in demo-theme.css. */
+body {
+  margin: 0;
+  background: #f6f7f9;
+  font-family: Inter, system-ui, sans-serif;
+  color: #1d2939;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 12px 32px;
+  background: #fff;
+  border-bottom: 1px solid #e4e7ec;
+}
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.app-title h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.app-title p {
+  margin: 0;
+  font-size: 12px;
+  color: #667085;
+}
+.app-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #1d2939;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.app-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-select {
+  min-width: 220px;
+}
+
+.app-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 32px 64px;
+}
+.session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.session-id {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #667085;
+}
+.session-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: #98a2b3;
+}
+.session-alert {
+  margin-bottom: 16px;
+}
+
+.tab-form[data-state='inactive'] {
+  display: none;
+}
+.tab-form,
+.json-view {
+  margin-top: 16px;
+}
+.form-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.json-view {
+  height: 70vh;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+}
+
+.preview-main {
+  padding: 16px;
+}
+.preview-tag {
+  margin-bottom: 12px;
+}
+.preview-wait {
+  padding: 16px;
+  color: #667085;
+}
+
+@media (max-width: 640px) {
+  .app-header,
+  .app-main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .session-hint {
+    margin-left: 0;
+  }
+}

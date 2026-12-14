@@ -1,0 +1,2865 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/SDCConfig/ip-cans-demo"
+      },
+      "resource": {
+        "resourceType": "SDCConfig",
+        "id": "ip-cans-demo",
+        "name": "ip-cans-demo",
+        "default": true,
+        "builder": {
+          "custom-renderers": [
+            {
+              "name": "IP-CANS custom theme",
+              "url": "http://localhost:8080/preview"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/Patient/ip-cans-demo-patient"
+      },
+      "resource": {
+        "resourceType": "Patient",
+        "id": "ip-cans-demo-patient",
+        "name": [
+          {
+            "given": [
+              "Alex"
+            ],
+            "family": "Demo"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/Questionnaire/demo-ip-cans-6-21"
+      },
+      "resource": {
+        "resourceType": "Questionnaire",
+        "id": "demo-ip-cans-6-21",
+        "url": "https://example.org/demo/Questionnaire/ip-cans-6-21",
+        "version": "2.0-demo",
+        "status": "draft",
+        "title": "IP-CANS 6-21 · Synthetic demo subset",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/variable",
+            "valueExpression": {
+              "name": "previous",
+              "language": "application/x-fhir-query",
+              "expression": "QuestionnaireResponse?subject={{%subject.reference}}&questionnaire=https://example.org/demo/Questionnaire/ip-cans-6-21|2.0-demo&_sort=-_lastUpdated&_count=1"
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "ben",
+            "type": "group",
+            "text": "Behavioral/emotional needs",
+            "extension": [
+              {
+                "url": "https://example.org/demo/rating-table",
+                "valueBoolean": true
+              }
+            ],
+            "item": [
+              {
+                "linkId": "ben-1-rating",
+                "type": "choice",
+                "text": "1. Psychosis (thought disorder)",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ben-1-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ben-1-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-1-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-1-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ben-1-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ben').item.where(linkId = 'ben-1-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ben-1-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-2-rating",
+                "type": "choice",
+                "text": "2. Impulsivity/hyperactivity",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ben-2-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ben-2-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-2-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-2-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ben-2-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ben').item.where(linkId = 'ben-2-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ben-2-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-3-rating",
+                "type": "choice",
+                "text": "3. Depression",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ben-3-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ben-3-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-3-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-3-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ben-3-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ben').item.where(linkId = 'ben-3-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ben-3-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-4-rating",
+                "type": "choice",
+                "text": "4. Anxiety",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ben-4-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ben-4-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-4-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-4-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ben-4-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ben').item.where(linkId = 'ben-4-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ben-4-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-5-rating",
+                "type": "choice",
+                "text": "5. Oppositional",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ben-5-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ben-5-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-5-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ben-5-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ben-5-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ben').item.where(linkId = 'ben-5-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ben-5-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-legend",
+                "type": "display",
+                "text": "Identifies behavioral health needs. Not a diagnostic tool. Ratings of 2 or 3 indicate action is needed.\n\n0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "help"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "str",
+            "type": "group",
+            "text": "Strengths",
+            "extension": [
+              {
+                "url": "https://example.org/demo/rating-table",
+                "valueBoolean": true
+              }
+            ],
+            "item": [
+              {
+                "linkId": "str-32-rating",
+                "type": "choice",
+                "text": "32. Family strengths",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'str-32-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "str-32-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-32-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-32-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'str-32-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'str').item.where(linkId = 'str-32-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "str-32-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "str-33-rating",
+                "type": "choice",
+                "text": "33. Interpersonal",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'str-33-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "str-33-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-33-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-33-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'str-33-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'str').item.where(linkId = 'str-33-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "str-33-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "str-34-rating",
+                "type": "choice",
+                "text": "34. Educational setting",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'str-34-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "NA",
+                      "display": "N/A"
+                    }
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "str-34-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-34-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-34-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'str-34-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'str').item.where(linkId = 'str-34-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "str-34-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence\nN/A = Not applicable",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "str-35-rating",
+                "type": "choice",
+                "text": "35. Talents and interests",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'str-35-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "str-35-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-35-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'str-35-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'str-35-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'str').item.where(linkId = 'str-35-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "str-35-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "str-legend",
+                "type": "display",
+                "text": "Assets of the child or youth that support healthy development. Strengths are not the opposite of needs; 0 is a centerpiece strength.\n\n0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "help"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "summary",
+            "type": "group",
+            "text": "Summary",
+            "extension": [
+              {
+                "url": "https://example.org/demo/summary-cards",
+                "valueBoolean": true
+              }
+            ],
+            "item": [
+              {
+                "linkId": "total-needs",
+                "type": "integer",
+                "text": "Total needs",
+                "readOnly": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%resource.item.where(linkId = 'ben').item.where(linkId.endsWith('-rating')).answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value.aggregate($this + $total, 0)"
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "total-strengths",
+                "type": "integer",
+                "text": "Total strengths",
+                "readOnly": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%resource.item.where(linkId = 'str').item.where(linkId.endsWith('-rating')).answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value.aggregate($this + $total, 0)"
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "actionable",
+                "type": "integer",
+                "text": "Actionable (2 or 3)",
+                "readOnly": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%resource.item.where(linkId = 'ben').item.where(linkId.endsWith('-rating')).answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value.where($this >= 2).count()"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/Questionnaire/demo-ip-cans-0-5"
+      },
+      "resource": {
+        "resourceType": "Questionnaire",
+        "id": "demo-ip-cans-0-5",
+        "url": "https://example.org/demo/Questionnaire/ip-cans-0-5",
+        "version": "2.0-demo",
+        "status": "draft",
+        "title": "IP-CANS 0-5 · Synthetic demo subset",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/variable",
+            "valueExpression": {
+              "name": "previous",
+              "language": "application/x-fhir-query",
+              "expression": "QuestionnaireResponse?subject={{%subject.reference}}&questionnaire=https://example.org/demo/Questionnaire/ip-cans-0-5|2.0-demo&_sort=-_lastUpdated&_count=1"
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "ec",
+            "type": "group",
+            "text": "Early childhood: challenges",
+            "extension": [
+              {
+                "url": "https://example.org/demo/rating-table",
+                "valueBoolean": true
+              }
+            ],
+            "item": [
+              {
+                "linkId": "ec-1-rating",
+                "type": "choice",
+                "text": "EC1. Impulsivity/hyperactivity",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ec-1-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ec-1-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-1-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-1-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ec-1-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ec').item.where(linkId = 'ec-1-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ec-1-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ec-2-rating",
+                "type": "choice",
+                "text": "EC2. Depression",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ec-2-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ec-2-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-2-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-2-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ec-2-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ec').item.where(linkId = 'ec-2-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ec-2-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ec-3-rating",
+                "type": "choice",
+                "text": "EC3. Anxiety",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ec-3-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ec-3-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-3-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-3-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ec-3-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ec').item.where(linkId = 'ec-3-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ec-3-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ec-5-rating",
+                "type": "choice",
+                "text": "EC5. Attachment difficulties",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ec-5-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ec-5-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-5-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-5-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ec-5-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ec').item.where(linkId = 'ec-5-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ec-5-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ec-9-rating",
+                "type": "choice",
+                "text": "EC9. Sleep (12 months to 5 years)",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ec-9-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "NA",
+                      "display": "N/A"
+                    }
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ec-9-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-9-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ec-9-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ec-9-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ec').item.where(linkId = 'ec-9-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ec-9-legend",
+                    "type": "display",
+                    "text": "0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed\nN/A = Not applicable",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ec-legend",
+                "type": "display",
+                "text": "Rate within the child’s age and development. This is a synthetic subset for demonstrating the workflow.\n\n0 = No evidence\n1 = History or suspicion; monitor\n2 = Interferes with functioning; action needed\n3 = Disabling, dangerous; immediate or intensive action needed",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "help"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "ecs",
+            "type": "group",
+            "text": "Early childhood: strengths",
+            "extension": [
+              {
+                "url": "https://example.org/demo/rating-table",
+                "valueBoolean": true
+              }
+            ],
+            "item": [
+              {
+                "linkId": "ecs-25-rating",
+                "type": "choice",
+                "text": "EC25. Family strengths",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ecs-25-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ecs-25-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-25-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-25-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ecs-25-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ecs').item.where(linkId = 'ecs-25-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ecs-25-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ecs-26-rating",
+                "type": "choice",
+                "text": "EC26. Interpersonal",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ecs-26-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ecs-26-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-26-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-26-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ecs-26-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ecs').item.where(linkId = 'ecs-26-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ecs-26-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ecs-29-rating",
+                "type": "choice",
+                "text": "EC29. Relationship permanence",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ecs-29-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ecs-29-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-29-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-29-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ecs-29-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ecs').item.where(linkId = 'ecs-29-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ecs-29-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ecs-30-rating",
+                "type": "choice",
+                "text": "EC30. Playfulness",
+                "required": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "radio-button"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%previous.first().repeat(item | answer.item).where(linkId = 'ecs-30-rating').answer.value"
+                    }
+                  }
+                ],
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "ecs-30-note",
+                    "type": "text",
+                    "text": "Assessment note",
+                    "required": false,
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                        "valueExpression": {
+                          "language": "text/fhirpath",
+                          "expression": "iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-30-rating').answer.value.exists(), 'Carried over from previous assessment.' + iif(%previous.first().repeat(item | answer.item).where(linkId = 'ecs-30-note').answer.value.exists(), ' ' + %previous.first().repeat(item | answer.item).where(linkId = 'ecs-30-note').answer.value, ''), {})"
+                        }
+                      }
+                    ],
+                    "_required": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/cqf-expression",
+                          "valueExpression": {
+                            "language": "text/fhirpath",
+                            "expression": "%resource.item.where(linkId = 'ecs').item.where(linkId = 'ecs-30-rating').answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value >= 2"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "linkId": "ecs-30-legend",
+                    "type": "display",
+                    "text": "0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                        "valueCodeableConcept": {
+                          "coding": [
+                            {
+                              "system": "http://hl7.org/fhir/questionnaire-item-control",
+                              "code": "help"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ecs-legend",
+                "type": "display",
+                "text": "Assets of the child and family that support development; 0 is a centerpiece strength.\n\n0 = Centerpiece strength\n1 = Useful strength\n2 = Identified strength\n3 = No evidence",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+                    "valueCodeableConcept": {
+                      "coding": [
+                        {
+                          "system": "http://hl7.org/fhir/questionnaire-item-control",
+                          "code": "help"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "summary",
+            "type": "group",
+            "text": "Summary",
+            "extension": [
+              {
+                "url": "https://example.org/demo/summary-cards",
+                "valueBoolean": true
+              }
+            ],
+            "item": [
+              {
+                "linkId": "total-needs",
+                "type": "integer",
+                "text": "Total needs",
+                "readOnly": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%resource.item.where(linkId = 'ec').item.where(linkId.endsWith('-rating')).answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value.aggregate($this + $total, 0)"
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "total-strengths",
+                "type": "integer",
+                "text": "Total strengths",
+                "readOnly": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%resource.item.where(linkId = 'ecs').item.where(linkId.endsWith('-rating')).answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value.aggregate($this + $total, 0)"
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "actionable",
+                "type": "integer",
+                "text": "Actionable (2 or 3)",
+                "readOnly": true,
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+                    "valueExpression": {
+                      "language": "text/fhirpath",
+                      "expression": "%resource.item.where(linkId = 'ec').item.where(linkId.endsWith('-rating')).answer.extension.where(url = 'http://hl7.org/fhir/StructureDefinition/itemWeight').value.where($this >= 2).count()"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/QuestionnaireResponse/ip-cans-demo-seed-6-21"
+      },
+      "resource": {
+        "resourceType": "QuestionnaireResponse",
+        "id": "ip-cans-demo-seed-6-21",
+        "status": "in-progress",
+        "subject": {
+          "reference": "Patient/ip-cans-demo-patient"
+        },
+        "questionnaire": "https://example.org/demo/Questionnaire/ip-cans-6-21|2.0-demo",
+        "item": [
+          {
+            "linkId": "ben",
+            "item": [
+              {
+                "linkId": "ben-1-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-2-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-3-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ],
+                    "item": [
+                      {
+                        "linkId": "ben-3-note",
+                        "answer": [
+                          {
+                            "valueString": "Withdrawn from friends; school counselor involved."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-4-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "3",
+                      "display": "3"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "ben-5-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "str",
+            "item": [
+              {
+                "linkId": "str-32-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "1",
+                      "display": "1"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "str-33-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "2",
+                      "display": "2"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "str-34-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "NA",
+                      "display": "N/A"
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "str-35-rating",
+                "answer": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/demo/CodeSystem/ip-cans-rating",
+                      "code": "0",
+                      "display": "0"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                        "valueDecimal": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "/QuestionnaireResponse/ip-cans-demo-seed-0-5"
+      },
+      "resource": {
+        "resourceType": "QuestionnaireResponse",
+        "id": "ip-cans-demo-seed-0-5",
+        "status": "in-progress",
+        "subject": {
+          "reference": "Patient/ip-cans-demo-patient"
+        },
+        "questionnaire": "https://example.org/demo/Questionnaire/ip-cans-0-5|2.0-demo",
+        "item": [
+          {
+            "linkId": "ec",
+            "item": [
+              {
+                "linkId": "ec-1-rating"
+              },
+              {
+                "linkId": "ec-2-rating"
+              },
+              {
+                "linkId": "ec-3-rating"
+              },
+              {
+                "linkId": "ec-5-rating"
+              },
+              {
+                "linkId": "ec-9-rating"
+              }
+            ]
+          },
+          {
+            "linkId": "ecs",
+            "item": [
+              {
+                "linkId": "ecs-25-rating"
+              },
+              {
+                "linkId": "ecs-26-rating"
+              },
+              {
+                "linkId": "ecs-29-rating"
+              },
+              {
+                "linkId": "ecs-30-rating"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
