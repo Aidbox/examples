@@ -1,0 +1,152 @@
+/* Domain panels */
+.domain-panel {
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.domain-panel > fieldset {
+  margin: 0;
+}
+.domain-panel [role='tooltip'] {
+  white-space: pre-line;
+  min-width: 260px;
+  max-width: min(360px, 85vw);
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Rating table: label column + one 56px column per rating */
+.rating-row {
+  --rating-line: transparent;
+  --rating-selected: #edf2f7;
+  --rating-cell: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  border-bottom: 1px solid #e4e7ec;
+  box-shadow: inset 3px 0 0 var(--rating-line);
+  transition: box-shadow 0.12s;
+}
+.rating-row[data-rating='0'] { --rating-line: #cbd5e1; --rating-selected: #e2e8f0; }
+.rating-row[data-rating='1'] { --rating-line: #f2d7a6; --rating-selected: #faeeda; }
+.rating-row[data-rating='2'] { --rating-line: #f5b754; --rating-selected: #fac775; }
+.rating-row[data-rating='3'] { --rating-line: #e8890c; --rating-selected: #ef9f27; }
+.rating-row:focus {
+  outline: 2px solid #1768b3;
+  outline-offset: -2px;
+}
+/* The group lays out its children with a gap; table rows sit flush. */
+:has(> .rating-row) {
+  gap: 0 !important;
+}
+.rating-head {
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+.rating-head .rating-cells,
+.rating-control {
+  /* five buttons + the group's 1px border on each side; rows without N/A stay left-aligned */
+  width: calc(5 * var(--rating-cell) + 2px);
+  margin-right: 8px;
+}
+.rating-head .rating-cells {
+  display: grid;
+  grid-template-columns: repeat(5, var(--rating-cell));
+  padding-left: 1px;
+  box-sizing: border-box;
+}
+.rating-head .rating-cells span {
+  text-align: center;
+}
+/* Rating buttons: a segmented control (SDK ToggleGroup) with one button per column */
+.rating-row .rating-buttons {
+  margin: 8px 0;
+}
+.rating-row .rating-buttons.no-na {
+  margin-left: var(--rating-cell);
+}
+.rating-row .rating-button {
+  width: var(--rating-cell);
+  flex: none;
+  height: 32px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.rating-row .rating-button[data-state='on'] {
+  background: var(--rating-selected);
+  color: #1d2939;
+}
+.rating-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 12px 14px;
+  font-weight: 500;
+  min-width: 0;
+}
+.rating-detail,
+.rating-errors {
+  grid-column: 1 / -1;
+}
+.rating-detail {
+  padding: 0 16px 16px 22px;
+}
+.rating-errors:empty {
+  display: none;
+}
+.note-button {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #667085;
+}
+.note-button.filled { color: #1768b3; }
+.note-button.missing { color: #b42318; }
+@media (prefers-reduced-motion: reduce) {
+  .rating-row { transition: none; }
+}
+
+/* Summary cards (summaryCards group): the group's children arrive wrapped in one list element */
+.summary-cards > div {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px !important;
+}
+.summary-card {
+  background: #f4f6f8;
+  border-radius: 10px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.summary-label,
+.summary-label * {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #667085;
+  margin-bottom: 8px;
+}
+.summary-value {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #1d2939;
+  font-variant-numeric: tabular-nums;
+}
+.summary-value * {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  color: inherit !important;
+}
+@media (max-width: 540px) {
+  .domain-panel { padding: 10px 12px; }
+  .summary-cards > div { grid-template-columns: 1fr; }
+  .rating-row { --rating-cell: 36px; }
+}
