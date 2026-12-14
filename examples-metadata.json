@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-09T12:30:24.127172Z",
+  "timestamp": "2026-12-14T16:58:50.421754Z",
   "examples": [
     {
       "id": "developer-experience-agentic-coding-dashboard",
@@ -735,6 +735,25 @@
       "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-forms/aidbox-forms-external-attachment-viewer/README.md"
     },
     {
+      "id": "aidbox-forms-ip-cans-custom-renderer",
+      "title": "IP-CANS custom renderer",
+      "description": "An IP-CANS-style assessment on the [Formbox Renderer](https://github.com/HealthSamurai/formbox-renderer) with a custom",
+      "features": [
+        "Forms",
+        "Custom renderer",
+        "Custom theme",
+        "Gateway",
+        "Population",
+        "SMART Web Messaging"
+      ],
+      "languages": [
+        "TypeScript",
+        "React"
+      ],
+      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-forms/ip-cans-custom-renderer",
+      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-forms/ip-cans-custom-renderer/README.md"
+    },
+    {
       "id": "aidbox-features-smart-keycloak-roles",
       "title": "Managing user Roles in Keycloak using SMART on FHIR V2 scopes",
       "description": "This example demonstrates how to implement role-based access control (RBAC) for FHIR resources using Keycloak and SMART on FHIR V2 scopes.",
@@ -1098,6 +1117,7 @@
     "Custom renderer",
     "Custom resource",
     "Custom resources",
+    "Custom theme",
     "Customization",
     "DICOM",
     "Da Vinci PDex Plan-Net",
@@ -1188,6 +1208,7 @@
     "Performance",
     "Performance testing",
     "Plan-Net",
+    "Population",
     "PostgreSQL",
     "Practitioner app",
     "Presigned URLs",
@@ -1259,6 +1280,7 @@
     "Kotlin",
     "Markdown",
     "Python",
+    "React",
     "SQL",
     "Shell",
     "TypeScript",
