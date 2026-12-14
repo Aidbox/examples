@@ -10,6 +10,8 @@ renderer in Forms Builder.
 
 The questionnaires and data are synthetic.
 
+![IP-CANS assessment](screenshot.png)
+
 ## Run
 
 ```sh
