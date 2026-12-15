@@ -1,0 +1,56 @@
+body { margin: 0; }
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  min-height: 100vh;
+}
+.demo-form { min-width: 0; background: #f0f4f5; }
+.demo-form .nhsuk-width-container { margin-inline: 32px; }
+.end-screen .none { color: #4c6272; }
+.end-screen { max-width: 640px; margin: 48px auto; padding: 0 16px; font-family: Frutiger W01, Arial, sans-serif; }
+
+.panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 24px 28px 40px;
+  border-left: 1px solid #d8dde0;
+  background: #fff;
+  color: #212b32;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+.panel h1 { margin: 0 0 8px; font-size: 22px; }
+.panel h2 { margin: 28px 0 8px; font-size: 17px; }
+.panel h3 { margin: 16px 0 4px; font-size: 15px; }
+.panel p, .panel ol, .panel ul { margin: 0 0 8px; padding-left: 0; }
+.panel ol, .panel ul { padding-left: 20px; list-style-position: outside; }
+/* nhsuk-frontend styles these elements page-wide; keep the panel at its own size */
+.panel p, .panel li, .panel td, .panel th, .panel summary, .panel button { font-size: 15px; line-height: 1.5; }
+.panel li { margin-bottom: 4px; }
+.panel code { font: 13px ui-monospace, monospace; background: #f0f4f5; padding: 1px 4px; border-radius: 3px; }
+.panel pre {
+  margin: 6px 0;
+  padding: 10px 12px;
+  overflow: auto;
+  background: #f0f4f5;
+  border-radius: 6px;
+  font: 12px/1.45 ui-monospace, monospace;
+}
+.panel table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.panel th, .panel td { padding: 6px 4px; border-bottom: 1px solid #e8edee; text-align: left; }
+.panel th { color: #4c6272; font-weight: 600; }
+.status { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.status.idle { color: #4c6272; }
+.status.running { color: #005eb8; }
+.status.done { color: #007f3b; }
+.status.up { color: #d5281b; }
+.panel details { margin-top: 24px; }
+.panel summary { cursor: pointer; font-weight: 600; }
+.restart { margin-top: 16px; padding: 6px 14px; font: inherit; cursor: pointer; }
+
+@media (max-width: 1000px) {
+  .demo { grid-template-columns: 1fr; }
+  .panel { position: static; height: auto; border-left: 0; border-top: 1px solid #d8dde0; }
+}
