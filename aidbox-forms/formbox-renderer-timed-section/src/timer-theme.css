@@ -1,0 +1,15 @@
+/* NHS inset-text look: a coloured bar on the left */
+.timer {
+  margin: 8px 0 16px;
+  padding: 8px 16px;
+  border-left: 8px solid #005eb8;
+  background: #fff;
+  color: #212b32;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.timer.low { border-left-color: #ffb81c; }
+.timer.done { border-left-color: #007f3b; }
+.timer.expired { border-left-color: #d5281b; color: #d5281b; }
+.timed-body { border: 0; margin: 0; padding: 0; min-width: 0; }
+.timed-body:disabled { opacity: 0.6; }
