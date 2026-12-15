@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-14T16:58:50.421754Z",
+  "timestamp": "2026-12-15T15:16:33.779997Z",
   "examples": [
     {
       "id": "developer-experience-agentic-coding-dashboard",
@@ -979,6 +979,25 @@
       "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-forms/aidbox-forms-builder-custom-renderer/smart-forms-renderer/README.md"
     },
     {
+      "id": "aidbox-forms-formbox-renderer-timed-section",
+      "title": "Timed questions with Formbox Renderer",
+      "description": "Some questionnaires, such as cognitive tests in clinical trials, need part of the form answered within a time limit.",
+      "features": [
+        "Forms",
+        "Formbox Renderer",
+        "Custom theme",
+        "Custom extension",
+        "Timer",
+        "NHS theme"
+      ],
+      "languages": [
+        "TypeScript",
+        "React"
+      ],
+      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-forms/formbox-renderer-timed-section",
+      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-forms/formbox-renderer-timed-section/README.md"
+    },
+    {
       "id": "aidbox-features-aidbox-subscriptions-to-kafka",
       "title": "Topic-based Subscriptions to Kafka",
       "description": "[Documentation](https://docs.aidbox.app/modules-1/topic-based-subscriptions/wip-dynamic-subscriptiontopic-with-destinations?utm_source=app-examples&utm_medium=readme)",
@@ -1113,6 +1132,7 @@
     "Controlled",
     "Cross-platform",
     "Custom FHIR package",
+    "Custom extension",
     "Custom operations",
     "Custom renderer",
     "Custom resource",
@@ -1155,6 +1175,7 @@
     "Field-level redaction",
     "Firely SDK",
     "Flutter",
+    "Formbox Renderer",
     "Forms",
     "Forms builder",
     "Forms renderer",
@@ -1194,6 +1215,7 @@
     "Multi-tenancy",
     "Multimedia",
     "Multiple renderers",
+    "NHS theme",
     "Narrative generation",
     "NestJS",
     "Network",
@@ -1256,6 +1278,7 @@
     "Templating",
     "Testing",
     "Time-bounded sharing",
+    "Timer",
     "TokenIntrospector",
     "Topic-Based Subscriptions",
     "Topic-based",
