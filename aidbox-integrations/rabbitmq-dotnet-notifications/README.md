@@ -95,13 +95,9 @@ cd codegen && bun install && bun run generate
 
 The generated `Helper.JsonSerializerOptions` reads and writes these classes as FHIR JSON.
 
-## Before production
+## Not for production
 
-- **Add a login.** The demo lets you pick who you are. Take the practitioner from the authenticated user in the API and in `NotificationHub`.
-- **Remove the demo parts:** the `Demo` folder, the `/api/demo` endpoints and the `as-notification-service-create-demo-data` access policy.
-- **Running several instances:** run the daily job in only one of them, and use a single active consumer so that events are handled one at a time. SignalR also needs a backplane.
-- **Time zone:** "today" and the job time are in UTC. Set the job time with `Reminders__TimeUtc`.
-- **Watch the `notification-events-failed` queue**, and replace the passwords in this folder.
+This is a demo: it has no login, and its passwords are in the repository. For real credentials, use Aidbox [external secrets](https://www.health-samurai.io/docs/aidbox/configuration/secret-files) and your platform's secret store.
 
 ## Tests
 
