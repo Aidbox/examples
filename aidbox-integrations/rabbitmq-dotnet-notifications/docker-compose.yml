@@ -45,7 +45,7 @@ services:
       - -sSfL
       - -o
       - /modules/topic-destination-amqp.jar
-      - https://storage.googleapis.com/aidbox-modules/topic-destination-amqp/topic-destination-amqp-2611.0.jar
+      - https://storage.googleapis.com/aidbox-modules/topic-destination-amqp/topic-destination-amqp-2611.1.jar
     restart: "no"
 
   aidbox:
