@@ -1,0 +1,76 @@
+{
+  "users": [
+    {
+      "name": "admin",
+      "password_hash": "ESIzRDvHU4nwJF1jQwih1cwcoc9+feqg/hD1RiKd7T3IyntI",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [
+        "administrator"
+      ]
+    },
+    {
+      "name": "aidbox",
+      "password_hash": "ITJDVOMSqNK0DpBLoGbltbGvLpLbaufKNv6K4Woguzv4iCr2",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
+    },
+    {
+      "name": "notification-service",
+      "password_hash": "MUJTZKhoW3G9s3ILgEFlZugFTWroVbHv5cL0Pw/Qzb1Du7jL",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "admin",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    },
+    {
+      "user": "aidbox",
+      "vhost": "/",
+      "configure": "^$",
+      "write": "^(amq\\.default|notification-events)$",
+      "read": "^$"
+    },
+    {
+      "user": "notification-service",
+      "vhost": "/",
+      "configure": "^$",
+      "write": "^$",
+      "read": "^notification-events$"
+    }
+  ],
+  "exchanges": [],
+  "queues": [
+    {
+      "name": "notification-events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "notification-events-failed"
+      }
+    },
+    {
+      "name": "notification-events-failed",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      }
+    }
+  ],
+  "bindings": []
+}

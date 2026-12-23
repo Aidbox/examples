@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alerts and reminders</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Alerts and reminders</h1>
+    <label>Signed in as <select id="practitioner"></select></label>
+    <span class="bell" role="status" aria-label="Unread notifications">🔔 <b id="unread">0</b></span>
+  </header>
+
+  <main>
+    <section>
+      <h2>Inbox</h2>
+      <ul id="inbox"></ul>
+      <p id="empty" hidden>No notifications.</p>
+    </section>
+
+    <aside>
+      <h2>Demo controls</h2>
+      <form id="assessment">
+        <h3>Submit a PHQ-9 assessment</h3>
+        <label>Patient <select id="patient"></select></label>
+        <label>Score, 0 to 27 <input id="score" type="number" min="0" max="27" value="14" required></label>
+        <button>Submit</button>
+      </form>
+      <form id="reminders">
+        <h3>Daily reminder job</h3>
+        <button>Run now</button>
+      </form>
+      <p id="result" role="status"></p>
+    </aside>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"
+          integrity="sha384-WlPNGnp2GG/eMuGnbuG2p5ov9pzHsqoPQbzjOz61V608d7JfDa+3abt0YOoyUwU5" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
