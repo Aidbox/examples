@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-15T15:16:33.779997Z",
+  "timestamp": "2026-12-23T14:38:23.298515Z",
   "examples": [
     {
       "id": "developer-experience-agentic-coding-dashboard",
@@ -679,6 +679,26 @@
       "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-custom-operations/ips-subscriptions-no-zen/README.md"
     },
     {
+      "id": "aidbox-integrations-rabbitmq-dotnet-notifications",
+      "title": "In-app alerts and reminders with Aidbox subscriptions, RabbitMQ and .NET",
+      "description": "A notification service that tells practitioners about their patients' PHQ-9 assessments. Notifications appear in an inbox and as live toasts.",
+      "features": [
+        "Topic-Based Subscriptions",
+        "AidboxTopicDestination",
+        "RabbitMQ",
+        "AMQP",
+        "Notifications",
+        "Reminders",
+        "Communication",
+        "Task"
+      ],
+      "languages": [
+        "C#"
+      ],
+      "github_url": "https://github.com/Aidbox/examples/tree/main/aidbox-integrations/rabbitmq-dotnet-notifications",
+      "readme_url": "https://github.com/Aidbox/examples/blob/main/aidbox-integrations/rabbitmq-dotnet-notifications/README.md"
+    },
+    {
       "id": "aidbox-features-init-bundle-env-template",
       "title": "Init Bundle Environment Template",
       "description": "This example demonstrates how to dynamically template Aidbox init bundles using environment variables in Docker Compose by overriding the container entrypoint.",
@@ -1093,12 +1113,14 @@
     "@atomic-ehr/codegen",
     "AI agents",
     "AI assisted",
+    "AMQP",
     "API",
     "API interception",
     "API override",
     "AccessPolicy",
     "Aidbox App",
     "Aidbox Apps",
+    "AidboxTopicDestination",
     "Analytics",
     "Angular",
     "App",
@@ -1125,6 +1147,7 @@
     "Clickhouse",
     "Client",
     "Clinical decision support",
+    "Communication",
     "Comparison",
     "ConceptMap",
     "Configuration",
@@ -1244,10 +1267,12 @@
     "Query language",
     "Questionnaire",
     "Questionnaire response",
+    "RabbitMQ",
     "React",
     "Read replica",
     "Real-time updates",
     "Refero",
+    "Reminders",
     "Reverse proxy",
     "Risk assessment",
     "Role-based access",
@@ -1274,6 +1299,7 @@
     "Subscriptions",
     "Summary operation",
     "Superset",
+    "Task",
     "Template",
     "Templating",
     "Testing",

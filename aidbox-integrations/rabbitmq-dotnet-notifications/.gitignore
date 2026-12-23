@@ -1,0 +1,6 @@
+node_modules/
+.codegen-cache/
+bin/
+obj/
+# codegen's report about skipped canonicals
+NotificationService/FhirTypes/README.md

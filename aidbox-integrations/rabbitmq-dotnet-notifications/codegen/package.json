@@ -1,0 +1,11 @@
+{
+  "name": "fhir-types-codegen",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "bun run generate-types.ts"
+  },
+  "devDependencies": {
+    "@atomic-ehr/codegen": "0.0.25-canary.20261223133254.c11a94e"
+  }
+}

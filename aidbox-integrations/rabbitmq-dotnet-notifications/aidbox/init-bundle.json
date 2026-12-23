@@ -1,0 +1,591 @@
+{
+  "resourceType": "Bundle",
+  "type": "batch",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Client",
+        "id": "notification-service",
+        "secret": "Wc3nF6_kRt",
+        "grant_types": [
+          "basic"
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Client/notification-service"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "id": "as-notification-service-use-transactions",
+        "engine": "matcho",
+        "link": [
+          {
+            "reference": "Client/notification-service"
+          }
+        ],
+        "matcho": {
+          "operation": {
+            "id": "FhirTransaction"
+          }
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AccessPolicy/as-notification-service-use-transactions"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "id": "as-notification-service-read",
+        "engine": "matcho",
+        "link": [
+          {
+            "reference": "Client/notification-service"
+          }
+        ],
+        "matcho": {
+          "params": {
+            "resource/type": {
+              "$enum": [
+                "CareTeam",
+                "Communication",
+                "EpisodeOfCare",
+                "Patient",
+                "Practitioner",
+                "QuestionnaireResponse",
+                "Task"
+              ]
+            }
+          },
+          "request-method": {
+            "$enum": [
+              "get"
+            ]
+          }
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AccessPolicy/as-notification-service-read"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "id": "as-notification-service-write",
+        "engine": "matcho",
+        "link": [
+          {
+            "reference": "Client/notification-service"
+          }
+        ],
+        "matcho": {
+          "params": {
+            "resource/type": {
+              "$enum": [
+                "Communication",
+                "Task"
+              ]
+            }
+          },
+          "request-method": {
+            "$enum": [
+              "post",
+              "put",
+              "patch"
+            ]
+          }
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AccessPolicy/as-notification-service-write"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "id": "as-notification-service-create-demo-data",
+        "engine": "matcho",
+        "link": [
+          {
+            "reference": "Client/notification-service"
+          }
+        ],
+        "matcho": {
+          "params": {
+            "resource/type": {
+              "$enum": [
+                "CareTeam",
+                "EpisodeOfCare",
+                "Patient",
+                "Practitioner",
+                "QuestionnaireResponse"
+              ]
+            }
+          },
+          "request-method": {
+            "$enum": [
+              "post",
+              "put"
+            ]
+          }
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AccessPolicy/as-notification-service-create-demo-data"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "StructureDefinition",
+        "id": "assessment-interval-days",
+        "url": "http://example.org/fhir/StructureDefinition/assessment-interval-days",
+        "name": "AssessmentIntervalDays",
+        "status": "active",
+        "description": "Days between two assessments. Default: 90.",
+        "fhirVersion": "4.0.1",
+        "kind": "complex-type",
+        "abstract": false,
+        "context": [
+          {
+            "type": "element",
+            "expression": "EpisodeOfCare"
+          }
+        ],
+        "type": "Extension",
+        "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+        "derivation": "constraint",
+        "differential": {
+          "element": [
+            {
+              "id": "Extension",
+              "path": "Extension",
+              "max": "1"
+            },
+            {
+              "id": "Extension.extension",
+              "path": "Extension.extension",
+              "max": "0"
+            },
+            {
+              "id": "Extension.url",
+              "path": "Extension.url",
+              "fixedUri": "http://example.org/fhir/StructureDefinition/assessment-interval-days"
+            },
+            {
+              "id": "Extension.value[x]",
+              "path": "Extension.value[x]",
+              "min": 1,
+              "type": [
+                {
+                  "code": "positiveInt"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "StructureDefinition/assessment-interval-days"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "StructureDefinition",
+        "id": "assessment-reminder-days",
+        "url": "http://example.org/fhir/StructureDefinition/assessment-reminder-days",
+        "name": "AssessmentReminderDays",
+        "status": "active",
+        "description": "How many days before the due date reminders start. Default: 7.",
+        "fhirVersion": "4.0.1",
+        "kind": "complex-type",
+        "abstract": false,
+        "context": [
+          {
+            "type": "element",
+            "expression": "EpisodeOfCare"
+          }
+        ],
+        "type": "Extension",
+        "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+        "derivation": "constraint",
+        "differential": {
+          "element": [
+            {
+              "id": "Extension",
+              "path": "Extension",
+              "max": "1"
+            },
+            {
+              "id": "Extension.extension",
+              "path": "Extension.extension",
+              "max": "0"
+            },
+            {
+              "id": "Extension.url",
+              "path": "Extension.url",
+              "fixedUri": "http://example.org/fhir/StructureDefinition/assessment-reminder-days"
+            },
+            {
+              "id": "Extension.value[x]",
+              "path": "Extension.value[x]",
+              "min": 1,
+              "type": [
+                {
+                  "code": "positiveInt"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "StructureDefinition/assessment-reminder-days"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "SearchParameter",
+        "id": "Task-restriction-period",
+        "url": "http://example.org/fhir/SearchParameter/Task-restriction-period",
+        "name": "restriction-period",
+        "status": "active",
+        "description": "When the task should be done",
+        "code": "restriction-period",
+        "base": [
+          "Task"
+        ],
+        "type": "date",
+        "expression": "Task.restriction.period"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "SearchParameter/Task-restriction-period"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Questionnaire",
+        "id": "phq-9",
+        "url": "http://example.org/fhir/Questionnaire/phq-9",
+        "title": "PHQ-9",
+        "status": "active",
+        "subjectType": [
+          "Patient"
+        ],
+        "item": [
+          {
+            "linkId": "q1",
+            "type": "integer",
+            "text": "Little interest or pleasure in doing things",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q2",
+            "type": "integer",
+            "text": "Feeling down, depressed, or hopeless",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q3",
+            "type": "integer",
+            "text": "Trouble falling or staying asleep, or sleeping too much",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q4",
+            "type": "integer",
+            "text": "Feeling tired or having little energy",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q5",
+            "type": "integer",
+            "text": "Poor appetite or overeating",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q6",
+            "type": "integer",
+            "text": "Feeling bad about yourself, or that you are a failure or have let yourself or your family down",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q7",
+            "type": "integer",
+            "text": "Trouble concentrating on things, such as reading the newspaper or watching television",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q8",
+            "type": "integer",
+            "text": "Moving or speaking so slowly that other people could have noticed, or being so fidgety or restless that you have been moving around a lot more than usual",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          },
+          {
+            "linkId": "q9",
+            "type": "integer",
+            "text": "Thoughts that you would be better off dead, or of hurting yourself in some way",
+            "required": true,
+            "answerOption": [
+              {
+                "valueInteger": 0
+              },
+              {
+                "valueInteger": 1
+              },
+              {
+                "valueInteger": 2
+              },
+              {
+                "valueInteger": 3
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Questionnaire/phq-9"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AidboxSubscriptionTopic",
+        "id": "assessment-completed",
+        "url": "http://example.org/fhir/SubscriptionTopic/assessment-completed",
+        "status": "active",
+        "trigger": [
+          {
+            "resource": "QuestionnaireResponse",
+            "supportedInteraction": [
+              "create",
+              "update"
+            ],
+            "fhirPathCriteria": "%current.status = 'completed' and (%previous.exists().not() or %previous.status != 'completed')"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AidboxSubscriptionTopic/assessment-completed"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AidboxSubscriptionTopic",
+        "id": "episode-started",
+        "url": "http://example.org/fhir/SubscriptionTopic/episode-started",
+        "status": "active",
+        "trigger": [
+          {
+            "resource": "EpisodeOfCare",
+            "supportedInteraction": [
+              "create",
+              "update"
+            ],
+            "fhirPathCriteria": "%current.status = 'active' and (%previous.exists().not() or %previous.status != 'active')"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AidboxSubscriptionTopic/episode-started"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AidboxTopicDestination",
+        "id": "assessment-completed-to-rabbitmq",
+        "meta": {
+          "profile": [
+            "http://health-samurai.io/fhir/core/StructureDefinition/aidboxtopicdestination-amqp10AtLeastOnceProfile"
+          ]
+        },
+        "kind": "amqp-1-0-at-least-once",
+        "topic": "http://example.org/fhir/SubscriptionTopic/assessment-completed",
+        "content": "full-resource",
+        "parameter": [
+          {
+            "name": "host",
+            "valueString": "rabbitmq"
+          },
+          {
+            "name": "address",
+            "valueString": "/queues/notification-events"
+          },
+          {
+            "name": "username",
+            "valueString": "aidbox"
+          },
+          {
+            "name": "password",
+            "valueString": "Lp7vN2_xHs"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AidboxTopicDestination",
+        "ifNoneExist": "_id=assessment-completed-to-rabbitmq"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AidboxTopicDestination",
+        "id": "episode-started-to-rabbitmq",
+        "meta": {
+          "profile": [
+            "http://health-samurai.io/fhir/core/StructureDefinition/aidboxtopicdestination-amqp10AtLeastOnceProfile"
+          ]
+        },
+        "kind": "amqp-1-0-at-least-once",
+        "topic": "http://example.org/fhir/SubscriptionTopic/episode-started",
+        "content": "full-resource",
+        "parameter": [
+          {
+            "name": "host",
+            "valueString": "rabbitmq"
+          },
+          {
+            "name": "address",
+            "valueString": "/queues/notification-events"
+          },
+          {
+            "name": "username",
+            "valueString": "aidbox"
+          },
+          {
+            "name": "password",
+            "valueString": "Lp7vN2_xHs"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AidboxTopicDestination",
+        "ifNoneExist": "_id=episode-started-to-rabbitmq"
+      }
+    }
+  ]
+}
