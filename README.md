@@ -44,6 +44,7 @@ A collection of examples on top of Aidbox FHIR platform
 - [Guardrails for AI agents: redaction, audit, step-up and human-in-the-loop in front of Aidbox](aidbox-integrations/healthclaw-guardrails/)
 - [Aidbox audit events to Elasticsearch and Kibana](aidbox-integrations/audit-events-elasticsearch/)
 - [Two Plan-Net versions (1.0.0 and 1.2.0) from one Aidbox, behind Kong and Keycloak](aidbox-integrations/plan-net-multi-version/)
+- [In-app alerts and reminders with subscriptions, RabbitMQ and .NET](aidbox-integrations/rabbitmq-dotnet-notifications/)
 
 ## Aidbox Features
 
